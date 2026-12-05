@@ -1,16 +1,25 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyAuqP_mBSjhFJ4DD_VY_xY4GpHaZ8bWLus',
+  authDomain: 'shanlab.firebaseapp.com',
+  projectId: 'shanlab',
+  storageBucket: 'shanlab.firebasestorage.app',
+  messagingSenderId: '12367035099',
+  appId: '1:12367035099:web:be56ed8ecb5af3f191aafe',
+  measurementId: 'G-N98EMRJK32',
+};
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
 export const ADMIN_EMAIL = 'shandesignerbd@gmail.com';
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
-export const FIRESTORE_DATABASE_ID = firebaseConfig.firestoreDatabaseId;
+export const FIRESTORE_DATABASE_ID = '(default)';
 
 export enum OperationType {
   CREATE = 'create',
