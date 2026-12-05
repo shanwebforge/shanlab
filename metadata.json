@@ -1,0 +1,8 @@
+{
+  "name": "ShanLab",
+  "description": "ShanLab creative portfolio showcasing web applications, mobile apps, and graphic design works.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

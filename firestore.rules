@@ -1,0 +1,220 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'shandesignerbd@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidToolsList(tools) {
+      return tools is list && tools.size() <= 8 && (
+        tools.size() == 0 || (
+          tools[0] is string && tools[0].size() >= 1 && tools[0].size() <= 40
+        )
+      );
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'summary', 'description', 'client', 'year',
+        'liveUrl', 'repoOrStoreUrl', 'imageUrl', 'logoUrl', 'tools', 'featured',
+        'visibility', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'category', 'summary', 'description', 'client', 'year',
+        'liveUrl', 'repoOrStoreUrl', 'imageUrl', 'logoUrl', 'tools', 'featured',
+        'visibility', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+      data.category in ['web', 'app', 'graphics'] &&
+      data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 240 &&
+      data.description is string && data.description.size() >= 5 && data.description.size() <= 2000 &&
+      data.client is string && data.client.size() >= 1 && data.client.size() <= 80 &&
+      data.year is string && data.year.size() == 4 && data.year.matches('^[0-9]{4}$') &&
+      data.liveUrl is string && data.liveUrl.size() <= 500 &&
+      data.repoOrStoreUrl is string && data.repoOrStoreUrl.size() <= 500 &&
+      data.imageUrl is string && data.imageUrl.size() <= 500 &&
+      data.logoUrl is string && data.logoUrl.size() <= 500 &&
+      isValidToolsList(data.tools) &&
+      data.featured is bool &&
+      data.visibility in ['public', 'private'] &&
+      isValidId(data.ownerId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStudioProfile(data) {
+      return data.keys().hasAll([
+        'studioName', 'headline', 'subheadline', 'location', 'availabilityLabel',
+        'contactEmail', 'whatsappUrl', 'telegramUrl', 'githubUrl', 'linkedinUrl',
+        'behanceUrl', 'dribbbleUrl', 'isPublic', 'ownerId', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'studioName', 'headline', 'subheadline', 'location', 'availabilityLabel',
+        'contactEmail', 'whatsappUrl', 'telegramUrl', 'githubUrl', 'linkedinUrl',
+        'behanceUrl', 'dribbbleUrl', 'isPublic', 'ownerId', 'updatedAt'
+      ]) &&
+      data.studioName is string && data.studioName.size() >= 2 && data.studioName.size() <= 60 &&
+      data.headline is string && data.headline.size() >= 4 && data.headline.size() <= 140 &&
+      data.subheadline is string && data.subheadline.size() >= 4 && data.subheadline.size() <= 320 &&
+      data.location is string && data.location.size() >= 2 && data.location.size() <= 80 &&
+      data.availabilityLabel is string && data.availabilityLabel.size() >= 2 && data.availabilityLabel.size() <= 80 &&
+      data.contactEmail is string && data.contactEmail.size() >= 5 && data.contactEmail.size() <= 120 &&
+      data.contactEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+      data.whatsappUrl is string && data.whatsappUrl.size() <= 300 &&
+      data.telegramUrl is string && data.telegramUrl.size() <= 300 &&
+      data.githubUrl is string && data.githubUrl.size() <= 300 &&
+      data.linkedinUrl is string && data.linkedinUrl.size() <= 300 &&
+      data.behanceUrl is string && data.behanceUrl.size() <= 300 &&
+      data.dribbbleUrl is string && data.dribbbleUrl.size() <= 300 &&
+      data.isPublic is bool &&
+      isValidId(data.ownerId) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'senderUid', 'senderName', 'senderEmail', 'serviceType',
+        'budgetRange', 'message', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'senderUid', 'senderName', 'senderEmail', 'serviceType',
+        'budgetRange', 'message', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.senderUid) &&
+      data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 80 &&
+      data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 120 &&
+      data.senderEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+      data.serviceType in ['web', 'app', 'graphics', 'full-product'] &&
+      data.budgetRange is string && data.budgetRange.size() >= 2 && data.budgetRange.size() <= 60 &&
+      data.message is string && data.message.size() >= 10 && data.message.size() <= 1500 &&
+      data.status in ['new', 'reviewed', 'archived'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Match Blocks
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if existing().visibility == 'public' || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'summary', 'description', 'client', 'year',
+          'liveUrl', 'repoOrStoreUrl', 'imageUrl', 'logoUrl', 'tools', 'featured',
+          'visibility', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /studio_profile/{profileId} {
+      allow get: if isValidId(profileId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(profileId) &&
+        isValidStudioProfile(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(profileId) &&
+        isValidStudioProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'studioName', 'headline', 'subheadline', 'location', 'availabilityLabel',
+          'contactEmail', 'whatsappUrl', 'telegramUrl', 'githubUrl', 'linkedinUrl',
+          'behanceUrl', 'dribbbleUrl', 'isPublic', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(profileId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isVerifiedUser() && isValidId(inquiryId) && (
+        existing().senderUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        existing().senderUid == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().senderUid == existing().senderUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          (
+            existing().status != 'archived' &&
+            existing().senderUid == request.auth.uid &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['message', 'budgetRange', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+  }
+}

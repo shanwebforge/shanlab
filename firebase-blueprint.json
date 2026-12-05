@@ -1,0 +1,280 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A creative portfolio item in ShanLab across Web, App, or Graphics categories.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Display title of the portfolio project",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "description": "Work discipline category",
+          "enum": ["web", "app", "graphics"]
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short 1-2 line editorial summary",
+          "minLength": 5,
+          "maxLength": 240
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed case study description and design notes",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "client": {
+          "type": "string",
+          "description": "Client or studio project attribution",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "year": {
+          "type": "string",
+          "description": "4-digit completion year",
+          "pattern": "^[0-9]{4}$",
+          "minLength": 4,
+          "maxLength": 4
+        },
+        "liveUrl": {
+          "type": "string",
+          "description": "Primary live web URL, app link, or showcase URL",
+          "maxLength": 500
+        },
+        "repoOrStoreUrl": {
+          "type": "string",
+          "description": "Optional secondary link such as App Store, GitHub, or Behance",
+          "maxLength": 500
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Preview screenshot path or HTTPS URL",
+          "maxLength": 500
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "Project logo path or HTTPS URL",
+          "maxLength": 500
+        },
+        "tools": {
+          "type": "array",
+          "description": "Up to 8 tools or technologies used"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project receives featured Bento grid sizing"
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Public showcase visibility or private admin draft",
+          "enum": ["public", "private"]
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the admin creator",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "summary",
+        "description",
+        "client",
+        "year",
+        "liveUrl",
+        "repoOrStoreUrl",
+        "imageUrl",
+        "logoUrl",
+        "tools",
+        "featured",
+        "visibility",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioProfile": {
+      "title": "StudioProfile",
+      "description": "Public studio metadata and contact channels for ShanLab.",
+      "type": "object",
+      "properties": {
+        "studioName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 140
+        },
+        "subheadline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 320
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "availabilityLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "contactEmail": {
+          "type": "string",
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "maxLength": 120
+        },
+        "whatsappUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "telegramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "behanceUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "dribbbleUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studioName",
+        "headline",
+        "subheadline",
+        "location",
+        "availabilityLabel",
+        "contactEmail",
+        "whatsappUrl",
+        "telegramUrl",
+        "githubUrl",
+        "linkedinUrl",
+        "behanceUrl",
+        "dribbbleUrl",
+        "isPublic",
+        "ownerId",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Client inquiry record stored if needed.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "senderEmail": {
+          "type": "string",
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": ["web", "app", "graphics", "full-product"]
+        },
+        "budgetRange": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderUid",
+        "senderName",
+        "senderEmail",
+        "serviceType",
+        "budgetRange",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio showcase entries across Web Links, Apps, and Graphics."
+    },
+    "/studio_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/StudioProfile" },
+      "description": "Public ShanLab studio bio, contact links (Email, WhatsApp, Telegram, GitHub, LinkedIn), and availability."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Optional archived inquiries."
+    }
+  }
+}
