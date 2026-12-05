@@ -210,10 +210,10 @@ export default function App() {
     <div id="top" className="min-h-screen flex flex-col relative overflow-x-hidden">
       {/* Top Bar: Strict 3-Zone Contract */}
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#07080D]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-6">
           <a
             href="#top"
-            className="text-xl font-display font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 flex items-center gap-2"
+            className="text-lg sm:text-xl font-display font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 flex items-center gap-2"
           >
             <span>{studioProfile.studioName}</span>
           </a>
@@ -248,20 +248,20 @@ export default function App() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-              className="w-9 h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+              className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer shrink-0"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             <a
               href="#contact"
-              className="px-4 py-2 text-xs sm:text-sm font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-500 transition-colors whitespace-nowrap shrink-0 shadow-xs shadow-violet-600/20"
+              className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-500 transition-colors whitespace-nowrap shrink-0 shadow-xs shadow-violet-600/20"
             >
               Contact
             </a>
@@ -281,20 +281,20 @@ export default function App() {
           {/* Ambient Radial Glows (Violet-Indigo & Cyan) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-gradient-to-tr from-violet-600/20 via-indigo-500/15 to-cyan-400/20 dark:from-violet-600/25 dark:via-indigo-500/20 dark:to-cyan-500/15 blur-3xl"
+            className="pointer-events-none absolute -top-24 sm:-top-28 left-1/2 -translate-x-1/2 w-[360px] sm:w-[780px] h-[260px] sm:h-[420px] rounded-full bg-gradient-to-tr from-violet-600/20 via-indigo-500/15 to-cyan-400/20 dark:from-violet-600/25 dark:via-indigo-500/20 dark:to-cyan-500/15 blur-3xl"
           />
 
-          <div className="relative max-w-6xl mx-auto px-6 pt-14 pb-16 lg:pt-20 lg:pb-24">
-            <div className="max-w-3xl mx-auto text-center space-y-6">
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24">
+            <div className="max-w-3xl mx-auto text-center space-y-4 sm:space-y-6">
               {/* Status Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-white/[0.05] backdrop-blur-md border border-slate-200/90 dark:border-white/15 text-xs font-mono text-violet-700 dark:text-violet-300 shadow-xs">
+              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-white/[0.05] backdrop-blur-md border border-slate-200/90 dark:border-white/15 text-[11px] sm:text-xs font-mono text-violet-700 dark:text-violet-300 shadow-xs max-w-full">
                 <Sparkles className="w-3.5 h-3.5 text-violet-600 dark:text-cyan-400 shrink-0" />
-                <span>Available for Freelance &amp; Collaborations</span>
+                <span className="truncate">Available for Freelance &amp; Collaborations</span>
               </div>
 
               <h1
-                className="font-display font-bold tracking-tight text-slate-900 dark:text-white leading-[1.05]"
-                style={{ fontSize: 'clamp(2.4rem, 5vw, 4.1rem)', textWrap: 'balance' }}
+                className="font-display font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] sm:leading-[1.05]"
+                style={{ fontSize: 'clamp(1.95rem, 4.8vw, 4.1rem)', textWrap: 'balance' }}
               >
                 Crafting high-craft{' '}
                 <span className="bg-gradient-to-r from-violet-600 via-indigo-500 to-cyan-500 dark:from-violet-400 dark:via-indigo-300 dark:to-cyan-300 bg-clip-text text-transparent">
@@ -303,15 +303,15 @@ export default function App() {
                 , mobile apps &amp; visual identity.
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
                 {studioProfile.subheadline}
               </p>
 
               {/* Hero CTAs */}
-              <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-3.5 pt-1 sm:pt-2">
                 <a
                   href="#web-list"
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium bg-violet-600 text-white rounded-xl hover:bg-violet-500 transition-all shadow-md shadow-violet-600/20 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] sm:min-h-0 px-5 py-3 text-sm font-medium bg-violet-600 text-white rounded-xl hover:bg-violet-500 transition-all shadow-md shadow-violet-600/20 whitespace-nowrap shrink-0"
                 >
                   <span>Explore Projects</span>
                   <ArrowDown className="w-4 h-4" />
@@ -319,7 +319,7 @@ export default function App() {
 
                 <a
                   href="#app-list"
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium bg-white/85 dark:bg-white/[0.05] backdrop-blur-md text-slate-900 dark:text-slate-100 border border-slate-200/90 dark:border-white/15 rounded-xl hover:border-violet-400 dark:hover:border-violet-400/50 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] sm:min-h-0 px-5 py-3 text-sm font-medium bg-white/85 dark:bg-white/[0.05] backdrop-blur-md text-slate-900 dark:text-slate-100 border border-slate-200/90 dark:border-white/15 rounded-xl hover:border-violet-400 dark:hover:border-violet-400/50 transition-colors whitespace-nowrap shrink-0"
                 >
                   <Download className="w-4 h-4 text-violet-600 dark:text-cyan-400" />
                   <span>Download Apps</span>
@@ -329,7 +329,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setAdminOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium bg-white/85 dark:bg-white/[0.05] backdrop-blur-md text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/15 rounded-xl hover:border-violet-400 dark:hover:border-violet-400/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-3 text-sm font-medium bg-white/85 dark:bg-white/[0.05] backdrop-blur-md text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/15 rounded-xl hover:border-violet-400 dark:hover:border-violet-400/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <SlidersHorizontal className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                     <span>{isAdmin ? 'Manage Portfolio' : 'AI Studio Admin'}</span>
@@ -339,16 +339,16 @@ export default function App() {
             </div>
 
             {/* Glassmorphic Studio Highlights Strip */}
-            <div className="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="mt-9 sm:mt-14 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               <a
                 href="#web-list"
-                className="group relative p-5 rounded-2xl bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/90 dark:border-white/10 hover:border-violet-400 dark:hover:border-violet-400/50 transition-all flex items-center justify-between gap-4 shadow-xs"
+                className="group relative p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/90 dark:border-white/10 hover:border-violet-400 dark:hover:border-violet-400/50 transition-all flex items-center justify-between gap-4 shadow-xs"
               >
-                <div>
-                  <p className="text-xs font-mono text-violet-600 dark:text-violet-400 mb-1">
+                <div className="min-w-0">
+                  <p className="text-xs font-mono text-violet-600 dark:text-violet-400 mb-0.5 sm:mb-1">
                     01 · Web List
                   </p>
-                  <p className="text-xl sm:text-2xl font-display font-semibold text-slate-900 dark:text-white tabular-nums">
+                  <p className="text-lg sm:text-xl md:text-2xl font-display font-semibold text-slate-900 dark:text-white tabular-nums">
                     {String(webWorks.length).padStart(2, '0')}+ Live Web Platforms
                   </p>
                 </div>
@@ -359,13 +359,13 @@ export default function App() {
 
               <a
                 href="#app-list"
-                className="group relative p-5 rounded-2xl bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/90 dark:border-white/10 hover:border-cyan-400 dark:hover:border-cyan-400/50 transition-all flex items-center justify-between gap-4 shadow-xs"
+                className="group relative p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/90 dark:border-white/10 hover:border-cyan-400 dark:hover:border-cyan-400/50 transition-all flex items-center justify-between gap-4 shadow-xs"
               >
-                <div>
-                  <p className="text-xs font-mono text-cyan-600 dark:text-cyan-400 mb-1">
+                <div className="min-w-0">
+                  <p className="text-xs font-mono text-cyan-600 dark:text-cyan-400 mb-0.5 sm:mb-1">
                     02 · App List
                   </p>
-                  <p className="text-xl sm:text-2xl font-display font-semibold text-slate-900 dark:text-white tabular-nums">
+                  <p className="text-lg sm:text-xl md:text-2xl font-display font-semibold text-slate-900 dark:text-white tabular-nums">
                     {String(appWorks.length).padStart(2, '0')} Mobile Apps
                   </p>
                 </div>
@@ -376,13 +376,13 @@ export default function App() {
 
               <a
                 href="#graphics-list"
-                className="group relative p-5 rounded-2xl bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/90 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-400/50 transition-all flex items-center justify-between gap-4 shadow-xs"
+                className="group relative p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/90 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-400/50 transition-all flex items-center justify-between gap-4 shadow-xs"
               >
-                <div>
-                  <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400 mb-1">
+                <div className="min-w-0">
+                  <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400 mb-0.5 sm:mb-1">
                     03 · Graphics List
                   </p>
-                  <p className="text-xl sm:text-2xl font-display font-semibold text-slate-900 dark:text-white">
+                  <p className="text-lg sm:text-xl md:text-2xl font-display font-semibold text-slate-900 dark:text-white">
                     Brand &amp; UI Design
                   </p>
                 </div>
@@ -393,7 +393,7 @@ export default function App() {
             </div>
 
             {/* Compact Studio Showcase Frame */}
-            <div className="mt-6 relative rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-md">
+            <div className="mt-5 sm:mt-6 relative rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-md">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div className="lg:col-span-7 aspect-[16/9] lg:aspect-[21/9] overflow-hidden">
                   <img
@@ -403,11 +403,11 @@ export default function App() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="lg:col-span-5 p-6 sm:p-8 space-y-3">
+                <div className="lg:col-span-5 p-5 sm:p-8 space-y-2.5 sm:space-y-3">
                   <p className="text-xs font-mono text-violet-600 dark:text-violet-400">
                     {studioProfile.location} · {studioProfile.availabilityLabel}
                   </p>
-                  <h2 className="text-xl sm:text-2xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
+                  <h2 className="text-lg sm:text-2xl font-display font-semibold tracking-tight text-slate-900 dark:text-white leading-snug">
                     Built for speed, clarity, and real-world daily utility.
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -422,45 +422,48 @@ export default function App() {
         {/* Subtle Marquee Ribbon */}
         <div
           aria-hidden="true"
-          className="border-b border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.02] py-3.5 overflow-hidden select-none"
+          className="w-full max-w-full border-b border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.02] py-2.5 sm:py-3.5 overflow-hidden select-none"
         >
-          <div className="flex w-max animate-marquee whitespace-nowrap text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span className="px-6">
+          <div className="flex w-max animate-marquee whitespace-nowrap text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400">
+            <span className="px-4 sm:px-6">
               ShanLab · Web List · App List · Graphics List · MyToolBD · DeenAlo · MBazar · DrSylhet · SNUnite ·
             </span>
-            <span className="px-6">
+            <span className="px-4 sm:px-6">
               ShanLab · Web List · App List · Graphics List · MyToolBD · DeenAlo · MBazar · DrSylhet · SNUnite ·
             </span>
           </div>
         </div>
 
         {/* SECTION 1: WEB LIST (Bento Grid) */}
-        <section id="web-list" className="max-w-6xl mx-auto px-6 py-20 lg:py-24 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-6">
+        <section
+          id="web-list"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24 space-y-7 sm:space-y-10"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 border-b border-slate-200/80 dark:border-white/10 pb-4 sm:pb-6">
             <div className="space-y-1.5">
               <p className="text-xs font-mono text-violet-600 dark:text-violet-400">
                 01. Live Deployments
               </p>
-              <h2 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
                 Web List
               </h2>
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md leading-relaxed">
               Production websites and web portals engineered for speed, utility, and clean user experience.
             </p>
           </div>
 
           {worksLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-72 rounded-2xl bg-slate-200/60 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 animate-pulse"
+                  className="h-64 sm:h-72 rounded-2xl bg-slate-200/60 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 animate-pulse"
                 />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {webWorks.map((work, index) => {
                 const liveHref = sanitizeExternalUrl(work.liveUrl);
                 const isFeaturedCard = work.featured && index === 0;
@@ -475,22 +478,22 @@ export default function App() {
                   >
                     <div
                       className={`w-full overflow-hidden border-b border-slate-200/80 dark:border-white/10 ${
-                        isFeaturedCard ? 'aspect-[16/9] sm:aspect-[21/10]' : 'aspect-[16/10]'
+                        isFeaturedCard ? 'aspect-[16/10] sm:aspect-[21/10]' : 'aspect-[16/10]'
                       }`}
                     >
                       <ArtworkFrame work={work} />
                     </div>
 
-                    <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-                      <div className="space-y-3">
+                    <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
+                      <div className="space-y-2.5 sm:space-y-3">
                         <div className="flex items-start justify-between gap-3">
-                          <div className="space-y-1.5 min-w-0">
-                            <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+                          <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400">
                               <span className="text-violet-600 dark:text-violet-400 font-medium tabular-nums">
                                 {String(index + 1).padStart(2, '0')}
                               </span>
                               <span aria-hidden="true">·</span>
-                              <span className="truncate">{work.client}</span>
+                              <span className="break-all sm:truncate">{work.client}</span>
                               <span aria-hidden="true">·</span>
                               <span className="tabular-nums">{work.year}</span>
                               {work.visibility === 'private' && (
@@ -502,7 +505,7 @@ export default function App() {
                                 </>
                               )}
                             </div>
-                            <h3 className="text-xl font-display font-semibold tracking-tight text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-300 transition-colors">
+                            <h3 className="text-lg sm:text-xl font-display font-semibold tracking-tight text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-300 transition-colors leading-snug">
                               {work.title}
                             </h3>
                           </div>
@@ -515,13 +518,13 @@ export default function App() {
                         </p>
                       </div>
 
-                      <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-white/10">
+                      <div className="space-y-3.5 sm:space-y-4 pt-3.5 sm:pt-4 border-t border-slate-100 dark:border-white/10">
                         {work.tools.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
                             {work.tools.slice(0, 4).map((tool) => (
                               <span
                                 key={tool}
-                                className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10"
+                                className="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10"
                               >
                                 {tool}
                               </span>
@@ -529,14 +532,14 @@ export default function App() {
                           </div>
                         )}
 
-                        <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedWork(work);
                             }}
-                            className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+                            className="flex-1 sm:flex-initial inline-flex items-center justify-center min-h-[40px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
                           >
                             Preview
                           </button>
@@ -547,7 +550,7 @@ export default function App() {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-500 transition-colors whitespace-nowrap"
+                              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-4 py-2.5 sm:py-2 text-xs font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-500 transition-colors whitespace-nowrap"
                             >
                               <span>Visit Live</span>
                               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -566,24 +569,24 @@ export default function App() {
         {/* SECTION 2: APP LIST */}
         <section
           id="app-list"
-          className="relative border-t border-slate-200/80 dark:border-white/10 bg-slate-100/60 dark:bg-white/[0.015] py-20 lg:py-24"
+          className="relative border-t border-slate-200/80 dark:border-white/10 bg-slate-100/60 dark:bg-white/[0.015] py-14 sm:py-20 lg:py-24"
         >
-          <div className="max-w-6xl mx-auto px-6 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-6">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-7 sm:space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 border-b border-slate-200/80 dark:border-white/10 pb-4 sm:pb-6">
               <div className="space-y-1.5">
                 <p className="text-xs font-mono text-cyan-600 dark:text-cyan-400">
                   02. Mobile &amp; Android Releases
                 </p>
-                <h2 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
                   App List
                 </h2>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md leading-relaxed">
                 Dedicated mobile applications with direct APK download and companion web links.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
               {appWorks.map((work) => {
                 const downloadHref = sanitizeExternalUrl(work.liveUrl);
                 const infoHref = sanitizeExternalUrl(work.repoOrStoreUrl);
@@ -598,14 +601,14 @@ export default function App() {
                       <ArtworkFrame work={work} />
                     </div>
 
-                    <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
-                      <div className="space-y-3">
+                    <div className="p-4 sm:p-7 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
+                      <div className="space-y-2.5 sm:space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-1 min-w-0">
-                            <p className="text-xs font-mono text-cyan-600 dark:text-cyan-400">
+                            <p className="text-[11px] sm:text-xs font-mono text-cyan-600 dark:text-cyan-400">
                               {work.client} · {work.year}
                             </p>
-                            <h3 className="text-xl sm:text-2xl font-display font-semibold tracking-tight text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-cyan-300 transition-colors">
+                            <h3 className="text-lg sm:text-xl md:text-2xl font-display font-semibold tracking-tight text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-cyan-300 transition-colors leading-snug">
                               {work.title}
                             </h3>
                           </div>
@@ -617,13 +620,13 @@ export default function App() {
                         </p>
                       </div>
 
-                      <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-white/10">
+                      <div className="space-y-3.5 sm:space-y-4 pt-3.5 sm:pt-4 border-t border-slate-100 dark:border-white/10">
                         {work.tools.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
                             {work.tools.slice(0, 4).map((tool) => (
                               <span
                                 key={tool}
-                                className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10"
+                                className="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10"
                               >
                                 {tool}
                               </span>
@@ -631,15 +634,19 @@ export default function App() {
                           </div>
                         )}
 
-                        <div className="flex flex-wrap items-center justify-between gap-2.5">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                          <div
+                            className={`grid gap-2 sm:flex sm:items-center ${
+                              infoHref ? 'grid-cols-2' : 'grid-cols-1'
+                            }`}
+                          >
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedWork(work);
                               }}
-                              className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
                             >
                               Preview
                             </button>
@@ -649,7 +656,7 @@ export default function App() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/15 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors whitespace-nowrap"
+                                className="inline-flex items-center justify-center gap-1 min-h-[40px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/15 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors whitespace-nowrap"
                               >
                                 <span>App Info</span>
                                 <ExternalLink className="w-3 h-3" />
@@ -663,7 +670,7 @@ export default function App() {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-500 transition-colors whitespace-nowrap"
+                              className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto min-h-[42px] sm:min-h-0 px-4 py-2.5 sm:py-2 text-xs font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-500 transition-colors whitespace-nowrap"
                             >
                               <Download className="w-3.5 h-3.5" />
                               <span>Download APK / App</span>
@@ -682,24 +689,24 @@ export default function App() {
         {/* SECTION 3: GRAPHICS LIST */}
         <section
           id="graphics-list"
-          className="border-t border-slate-200/80 dark:border-white/10 py-20 lg:py-24"
+          className="border-t border-slate-200/80 dark:border-white/10 py-14 sm:py-20 lg:py-24"
         >
-          <div className="max-w-6xl mx-auto px-6 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-6">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-7 sm:space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 border-b border-slate-200/80 dark:border-white/10 pb-4 sm:pb-6">
               <div className="space-y-1.5">
                 <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400">
                   03. Brand Identity &amp; Print
                 </p>
-                <h2 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
                   Graphics List
                 </h2>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md leading-relaxed">
                 Logo systems, brand guidelines, packaging, and editorial posters crafted by ShanLab.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {graphicsWorks.map((work) => {
                 const liveHref = sanitizeExternalUrl(work.liveUrl);
                 return (
@@ -712,12 +719,12 @@ export default function App() {
                       <ArtworkFrame work={work} />
                     </div>
 
-                    <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                    <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
                       <div className="space-y-2">
-                        <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                        <p className="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400">
                           {work.client} · <span className="tabular-nums">{work.year}</span>
                         </p>
-                        <h3 className="text-xl font-display font-semibold tracking-tight text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-indigo-300 transition-colors">
+                        <h3 className="text-lg sm:text-xl font-display font-semibold tracking-tight text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-indigo-300 transition-colors leading-snug">
                           {work.title}
                         </h3>
                         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -725,13 +732,13 @@ export default function App() {
                         </p>
                       </div>
 
-                      <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-white/10">
+                      <div className="space-y-3.5 sm:space-y-4 pt-3.5 sm:pt-4 border-t border-slate-100 dark:border-white/10">
                         {work.tools.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
                             {work.tools.slice(0, 4).map((tool) => (
                               <span
                                 key={tool}
-                                className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10"
+                                className="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10"
                               >
                                 {tool}
                               </span>
@@ -739,14 +746,14 @@ export default function App() {
                           </div>
                         )}
 
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedWork(work);
                             }}
-                            className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
                           >
                             Preview
                           </button>
@@ -757,7 +764,7 @@ export default function App() {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 dark:text-violet-400 hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                              className="inline-flex items-center justify-center gap-1 min-h-[40px] sm:min-h-0 px-2 py-2 sm:p-0 text-xs font-medium text-violet-600 dark:text-violet-400 hover:underline underline-offset-4 whitespace-nowrap shrink-0"
                             >
                               <span>View Showcase</span>
                               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -786,39 +793,39 @@ export default function App() {
 
       {/* Modern Footer — AI Studio Admin strictly hidden on public deployments */}
       <footer className="border-t border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-[#07080D]/80 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="text-xs text-slate-500 dark:text-slate-400">
             © {new Date().getFullYear()} {studioProfile.studioName} · Web, App &amp; Graphics Studio
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-600 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:gap-6 text-xs font-medium text-slate-600 dark:text-slate-400">
             <a
               href="#web-list"
-              className="hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
+              className="py-1 sm:py-0 hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
             >
               Web List
             </a>
             <a
               href="#app-list"
-              className="hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
+              className="py-1 sm:py-0 hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
             >
               App List
             </a>
             <a
               href="#graphics-list"
-              className="hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
+              className="py-1 sm:py-0 hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
             >
               Graphics List
             </a>
             <a
               href="#faq"
-              className="hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
+              className="py-1 sm:py-0 hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
             >
               FAQ
             </a>
             <a
               href="#contact"
-              className="hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
+              className="py-1 sm:py-0 hover:text-violet-600 dark:hover:text-white transition-colors whitespace-nowrap"
             >
               Contact
             </a>
@@ -826,7 +833,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAdminOpen(true)}
-                className="text-violet-600 dark:text-violet-400 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                className="py-1 sm:py-0 text-violet-600 dark:text-violet-400 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
               >
                 {isAdmin ? 'AI Studio Admin (Active)' : 'AI Studio Admin'}
               </button>

@@ -50,17 +50,17 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative border-t border-slate-200/80 dark:border-white/10 py-20 lg:py-24"
+      className="relative border-t border-slate-200/80 dark:border-white/10 py-14 sm:py-20 lg:py-24"
     >
-      <div className="max-w-4xl mx-auto px-6 space-y-10">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-7 sm:space-y-10">
         <div className="space-y-2 text-center max-w-2xl mx-auto">
           <p className="text-xs font-mono text-violet-600 dark:text-violet-400">
-            Questions & Answers
+            Questions &amp; Answers
           </p>
-          <h2 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
             Frequently asked about ShanLab
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
             Details on our engineering stack, app downloads, design process, and ways to collaborate.
           </p>
         </div>
@@ -83,9 +83,9 @@ export function FaqSection() {
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${item.id}`}
                   onClick={() => toggle(item.id)}
-                  className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  className="w-full px-4 py-4 sm:px-6 sm:py-5 min-h-[52px] flex items-center justify-between gap-3 sm:gap-4 text-left cursor-pointer"
                 >
-                  <span className="text-sm sm:text-base font-display font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="text-sm sm:text-base font-display font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                     {item.question}
                   </span>
                   <ChevronDown
@@ -100,7 +100,7 @@ export function FaqSection() {
                     id={`faq-panel-${item.id}`}
                     role="region"
                     aria-labelledby={`faq-btn-${item.id}`}
-                    className="px-6 pb-5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-white/5 pt-3.5"
+                    className="px-4 pb-4 sm:px-6 sm:pb-5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-white/5 pt-3 sm:pt-3.5"
                   >
                     {item.answer}
                   </div>

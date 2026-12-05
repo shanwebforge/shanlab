@@ -28,21 +28,21 @@ export function WorkLightboxModal({ work, onClose }: WorkLightboxModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl bg-white dark:bg-[#0D1019] border border-slate-200 dark:border-white/15 rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-4xl bg-white dark:bg-[#0D1019] border border-slate-200 dark:border-white/15 rounded-2xl overflow-hidden shadow-2xl max-h-[92vh] sm:max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-white/10 shrink-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200 dark:border-white/10 shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 min-w-0">
-            <span>{categoryLabel(work.category)}</span>
+            <span className="shrink-0">{categoryLabel(work.category)}</span>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{work.year}</span>
+            <span className="tabular-nums shrink-0">{work.year}</span>
             <span aria-hidden="true">·</span>
             <span className="truncate">{work.client}</span>
           </div>
@@ -61,30 +61,30 @@ export function WorkLightboxModal({ work, onClose }: WorkLightboxModalProps) {
             <ArtworkFrame work={work} />
           </div>
 
-          <div className="p-6 sm:p-8 space-y-6">
+          <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div className="space-y-3 max-w-2xl">
+              <div className="space-y-2.5 sm:space-y-3 max-w-2xl">
                 <div className="flex items-center gap-3">
                   <ProjectLogoBadge logoUrl={work.logoUrl} title={work.title} />
                   <h2
                     id="lightbox-title"
-                    className="text-2xl sm:text-3xl font-display font-semibold tracking-tight text-slate-900 dark:text-white"
+                    className="text-xl sm:text-3xl font-display font-semibold tracking-tight text-slate-900 dark:text-white leading-snug"
                   >
                     {work.title}
                   </h2>
                 </div>
-                <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                   {work.summary}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
                 {primaryHref && (
                   <a
                     href={primaryHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-500 transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] sm:min-h-0 text-sm font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-500 transition-colors whitespace-nowrap shrink-0"
                   >
                     {isApp ? (
                       <>
@@ -106,7 +106,7 @@ export function WorkLightboxModal({ work, onClose }: WorkLightboxModalProps) {
                     href={secondaryHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-slate-300 dark:border-white/15 text-slate-800 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-white/5 transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] sm:min-h-0 text-sm font-medium border border-slate-300 dark:border-white/15 text-slate-800 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-white/5 transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>
                       {isApp

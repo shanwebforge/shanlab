@@ -72,43 +72,43 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="relative border-t border-slate-200/80 dark:border-white/10 py-20 lg:py-24"
+      className="relative border-t border-slate-200/80 dark:border-white/10 py-14 sm:py-20 lg:py-24"
     >
       {/* Copy toast notification */}
       {copiedEmail && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-xl border border-white/10 dark:border-slate-200"
+          className="fixed bottom-4 right-4 left-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center justify-center sm:justify-start gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-xl border border-white/10 dark:border-slate-200"
         >
-          <Check className="w-4 h-4 text-emerald-400 dark:text-emerald-600" />
+          <Check className="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" />
           <span>Email copied to clipboard</span>
         </div>
       )}
 
-      <div className="max-w-6xl mx-auto px-6 space-y-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-7 sm:space-y-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
           <div className="space-y-2 max-w-xl">
             <p className="text-xs font-mono text-violet-600 dark:text-violet-400">
               {profile.location} · {profile.availabilityLabel}
             </p>
-            <h2 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
               Connect with {profile.studioName}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
               Reach out directly through email or your preferred messaging and developer channel.
             </p>
           </div>
 
           {(extraLinks.length > 0 || (showAdminControl && onOpenAdmin)) && (
-            <div className="flex flex-wrap items-center gap-5">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-5">
               {extraLinks.map((link) => (
                 <a
                   key={link.label}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 py-1 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors whitespace-nowrap"
                 >
                   <span>{link.label}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -118,7 +118,7 @@ export function ContactSection({
                 <button
                   type="button"
                   onClick={onOpenAdmin}
-                  className="text-sm font-medium text-violet-600 dark:text-violet-400 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                  className="py-1 text-sm font-medium text-violet-600 dark:text-violet-400 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
                 >
                   AI Studio Manager
                 </button>
@@ -128,31 +128,31 @@ export function ContactSection({
         </div>
 
         {/* Compact Bento Contact Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
           {/* Featured Email Bento Tile */}
-          <div className="md:col-span-2 lg:col-span-2 p-6 rounded-2xl bg-white/85 dark:bg-white/[0.04] backdrop-blur-md border border-slate-200/90 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4 min-w-0">
-              <div className="w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-500/15 border border-violet-200/70 dark:border-violet-400/25 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
+          <div className="md:col-span-2 lg:col-span-2 p-4 sm:p-6 rounded-2xl bg-white/85 dark:bg-white/[0.04] backdrop-blur-md border border-slate-200/90 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-violet-50 dark:bg-violet-500/15 border border-violet-200/70 dark:border-violet-400/25 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
                 <Mail className="w-5 h-5" />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
                   Direct Email
                 </p>
                 <a
                   href={`mailto:${displayEmail}`}
-                  className="text-base sm:text-lg font-display font-semibold text-slate-900 dark:text-white hover:text-violet-600 dark:hover:text-violet-400 transition-colors break-all"
+                  className="block text-sm sm:text-lg font-display font-semibold text-slate-900 dark:text-white hover:text-violet-600 dark:hover:text-violet-400 transition-colors break-words"
                 >
                   {displayEmail}
                 </a>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto shrink-0">
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/15 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 text-xs font-medium rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/15 transition-colors cursor-pointer whitespace-nowrap"
               >
                 {copiedEmail ? (
                   <>
@@ -168,7 +168,7 @@ export function ContactSection({
               </button>
               <a
                 href={`mailto:${displayEmail}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-violet-600 text-white hover:bg-violet-500 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 text-xs font-medium rounded-lg bg-violet-600 text-white hover:bg-violet-500 transition-colors whitespace-nowrap"
               >
                 <span>Send Mail</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -185,9 +185,9 @@ export function ContactSection({
                 href={channel.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group p-6 rounded-2xl bg-white/85 dark:bg-white/[0.04] backdrop-blur-md border border-slate-200/90 dark:border-white/10 hover:border-violet-400 dark:hover:border-violet-400/50 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-4"
+                className="group p-4 sm:p-6 min-h-[72px] rounded-2xl bg-white/85 dark:bg-white/[0.04] backdrop-blur-md border border-slate-200/90 dark:border-white/10 hover:border-violet-400 dark:hover:border-violet-400/50 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-4"
               >
-                <div className="flex items-center gap-4 min-w-0">
+                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
                   <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0 group-hover:bg-violet-600 group-hover:text-white group-hover:border-violet-600 transition-colors">
                     <Icon className="w-5 h-5" />
                   </div>
@@ -195,7 +195,7 @@ export function ContactSection({
                     <p className="text-base font-display font-semibold text-slate-900 dark:text-white">
                       {channel.label}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       {channel.subtitle}
                     </p>
                   </div>
