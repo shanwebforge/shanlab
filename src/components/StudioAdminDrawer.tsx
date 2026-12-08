@@ -348,6 +348,7 @@ export function StudioAdminDrawer({
         linkedinUrl: profileForm.linkedinUrl.trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
         behanceUrl: profileForm.behanceUrl.trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
         dribbbleUrl: profileForm.dribbbleUrl.trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
+        messengerUrl: (profileForm.messengerUrl || '').trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
         isPublic: true,
       };
 
@@ -1058,6 +1059,21 @@ export function StudioAdminDrawer({
                           setProfileForm({ ...profileForm, telegramUrl: e.target.value })
                         }
                         placeholder="https://t.me/username"
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Facebook Messenger Link
+                      </span>
+                      <input
+                        type="url"
+                        maxLength={BLUEPRINT_LIMITS.PROFILE_URL_MAX}
+                        value={profileForm.messengerUrl || ''}
+                        onChange={(e) =>
+                          setProfileForm({ ...profileForm, messengerUrl: e.target.value })
+                        }
+                        placeholder="https://m.me/yourusername"
                         className={inputClass}
                       />
                     </label>

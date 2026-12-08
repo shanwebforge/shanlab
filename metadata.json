@@ -1,6 +1,6 @@
 {
   "name": "ShanLab",
-  "description": "ShanLab creative portfolio showcasing web applications, mobile apps, and graphic design works.",
+  "description": "ShanLab digital work hub and storage providing live web platform links, direct Android APK downloads, graphic assets, and release updates.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

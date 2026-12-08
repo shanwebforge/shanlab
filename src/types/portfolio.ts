@@ -33,6 +33,7 @@ export interface StudioProfile {
   linkedinUrl: string;
   behanceUrl: string;
   dribbbleUrl: string;
+  messengerUrl?: string;
   isPublic: boolean;
   ownerId: string;
 }

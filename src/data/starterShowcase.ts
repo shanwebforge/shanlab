@@ -67,6 +67,7 @@ export const DEFAULT_STUDIO_PROFILE: StudioProfile = {
   linkedinUrl: 'https://www.linkedin.com/',
   behanceUrl: 'https://www.behance.net/',
   dribbbleUrl: 'https://dribbble.com/',
+  messengerUrl: 'https://m.me/shanzfy',
   isPublic: true,
   ownerId: 'shanlab-default',
 };
