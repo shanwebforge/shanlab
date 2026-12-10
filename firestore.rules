@@ -44,6 +44,14 @@ service cloud.firestore {
       );
     }
 
+    function isValidChangelogList(items) {
+      return items is list && items.size() <= 10 && (
+        items.size() == 0 || (
+          items[0] is string && items[0].size() >= 1 && items[0].size() <= 240
+        )
+      );
+    }
+
     function isValidProject(data) {
       return data.keys().hasAll([
         'title', 'category', 'summary', 'description', 'client', 'year',
@@ -53,7 +61,9 @@ service cloud.firestore {
       data.keys().hasOnly([
         'title', 'category', 'summary', 'description', 'client', 'year',
         'liveUrl', 'repoOrStoreUrl', 'imageUrl', 'logoUrl', 'tools', 'featured',
-        'visibility', 'ownerId', 'createdAt', 'updatedAt'
+        'visibility', 'ownerId', 'createdAt', 'updatedAt',
+        'version', 'fileSize', 'apkDownloadUrl', 'releaseRepoUrl', 'changelog',
+        'minAndroid', 'packageName', 'sha256', 'rating', 'downloadsCount'
       ]) &&
       data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
       data.category in ['web', 'app', 'graphics'] &&
@@ -69,6 +79,16 @@ service cloud.firestore {
       data.featured is bool &&
       data.visibility in ['public', 'private'] &&
       isValidId(data.ownerId) &&
+      (!('version' in data) || (data.version is string && data.version.size() <= 40)) &&
+      (!('fileSize' in data) || (data.fileSize is string && data.fileSize.size() <= 40)) &&
+      (!('apkDownloadUrl' in data) || (data.apkDownloadUrl is string && data.apkDownloadUrl.size() <= 500)) &&
+      (!('releaseRepoUrl' in data) || (data.releaseRepoUrl is string && data.releaseRepoUrl.size() <= 500)) &&
+      (!('changelog' in data) || isValidChangelogList(data.changelog)) &&
+      (!('minAndroid' in data) || (data.minAndroid is string && data.minAndroid.size() <= 40)) &&
+      (!('packageName' in data) || (data.packageName is string && data.packageName.size() <= 120)) &&
+      (!('sha256' in data) || (data.sha256 is string && data.sha256.size() <= 120)) &&
+      (!('rating' in data) || (data.rating is string && data.rating.size() <= 20)) &&
+      (!('downloadsCount' in data) || (data.downloadsCount is string && data.downloadsCount.size() <= 40)) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
     }
@@ -82,7 +102,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'studioName', 'headline', 'subheadline', 'location', 'availabilityLabel',
         'contactEmail', 'whatsappUrl', 'telegramUrl', 'githubUrl', 'linkedinUrl',
-        'behanceUrl', 'dribbbleUrl', 'isPublic', 'ownerId', 'updatedAt'
+        'behanceUrl', 'dribbbleUrl', 'messengerUrl', 'isPublic', 'ownerId', 'updatedAt'
       ]) &&
       data.studioName is string && data.studioName.size() >= 2 && data.studioName.size() <= 60 &&
       data.headline is string && data.headline.size() >= 4 && data.headline.size() <= 140 &&
@@ -97,6 +117,7 @@ service cloud.firestore {
       data.linkedinUrl is string && data.linkedinUrl.size() <= 300 &&
       data.behanceUrl is string && data.behanceUrl.size() <= 300 &&
       data.dribbbleUrl is string && data.dribbbleUrl.size() <= 300 &&
+      (!('messengerUrl' in data) || (data.messengerUrl is string && data.messengerUrl.size() <= 300)) &&
       data.isPublic is bool &&
       isValidId(data.ownerId) &&
       data.updatedAt is timestamp;
@@ -149,7 +170,9 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'category', 'summary', 'description', 'client', 'year',
           'liveUrl', 'repoOrStoreUrl', 'imageUrl', 'logoUrl', 'tools', 'featured',
-          'visibility', 'updatedAt'
+          'visibility', 'updatedAt',
+          'version', 'fileSize', 'apkDownloadUrl', 'releaseRepoUrl', 'changelog',
+          'minAndroid', 'packageName', 'sha256', 'rating', 'downloadsCount'
         ]);
 
       allow delete: if isAdmin() && isValidId(projectId);
@@ -173,7 +196,7 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly([
           'studioName', 'headline', 'subheadline', 'location', 'availabilityLabel',
           'contactEmail', 'whatsappUrl', 'telegramUrl', 'githubUrl', 'linkedinUrl',
-          'behanceUrl', 'dribbbleUrl', 'isPublic', 'updatedAt'
+          'behanceUrl', 'dribbbleUrl', 'messengerUrl', 'isPublic', 'updatedAt'
         ]);
 
       allow delete: if isAdmin() && isValidId(profileId);

@@ -18,6 +18,16 @@ export interface PortfolioWork {
   visibility: WorkVisibility;
   ownerId: string;
   isStarterSample?: boolean;
+  version?: string;
+  fileSize?: string;
+  apkDownloadUrl?: string;
+  releaseRepoUrl?: string;
+  changelog?: string[];
+  minAndroid?: string;
+  packageName?: string;
+  sha256?: string;
+  rating?: string;
+  downloadsCount?: string;
 }
 
 export interface StudioProfile {

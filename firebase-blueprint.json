@@ -81,6 +81,55 @@
           "minLength": 1,
           "maxLength": 128
         },
+        "version": {
+          "type": "string",
+          "description": "Optional app release version string",
+          "maxLength": 40
+        },
+        "fileSize": {
+          "type": "string",
+          "description": "Optional downloadable package size label",
+          "maxLength": 40
+        },
+        "apkDownloadUrl": {
+          "type": "string",
+          "description": "Optional direct APK download URL",
+          "maxLength": 500
+        },
+        "releaseRepoUrl": {
+          "type": "string",
+          "description": "Optional GitHub releases URL",
+          "maxLength": 500
+        },
+        "changelog": {
+          "type": "array",
+          "description": "Optional list of up to 10 release notes"
+        },
+        "minAndroid": {
+          "type": "string",
+          "description": "Optional minimum Android OS version",
+          "maxLength": 40
+        },
+        "packageName": {
+          "type": "string",
+          "description": "Optional Android application package identifier",
+          "maxLength": 120
+        },
+        "sha256": {
+          "type": "string",
+          "description": "Optional build verification label or SHA-256 note",
+          "maxLength": 120
+        },
+        "rating": {
+          "type": "string",
+          "description": "Optional display rating string",
+          "maxLength": 20
+        },
+        "downloadsCount": {
+          "type": "string",
+          "description": "Optional display download count label",
+          "maxLength": 40
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -167,6 +216,10 @@
           "maxLength": 300
         },
         "dribbbleUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "messengerUrl": {
           "type": "string",
           "maxLength": 300
         },

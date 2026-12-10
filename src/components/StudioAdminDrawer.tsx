@@ -290,7 +290,7 @@ export function StudioAdminDrawer({
     setSeedingStarters(true);
     try {
       const batch = writeBatch(db);
-      STARTER_SHOWCASE_WORKS.slice(0, 9).forEach((item) => {
+      STARTER_SHOWCASE_WORKS.forEach((item) => {
         const ref = doc(db, 'projects', item.id);
         batch.set(ref, {
           title: item.title,
@@ -307,6 +307,16 @@ export function StudioAdminDrawer({
           featured: item.featured,
           visibility: 'public',
           ownerId: user.uid,
+          version: item.version || '',
+          fileSize: item.fileSize || '',
+          apkDownloadUrl: item.apkDownloadUrl || '',
+          releaseRepoUrl: item.releaseRepoUrl || '',
+          changelog: item.changelog || [],
+          minAndroid: item.minAndroid || '',
+          packageName: item.packageName || '',
+          sha256: item.sha256 || '',
+          rating: item.rating || '',
+          downloadsCount: item.downloadsCount || '',
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
@@ -346,11 +356,22 @@ export function StudioAdminDrawer({
         telegramUrl: profileForm.telegramUrl.trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
         githubUrl: profileForm.githubUrl.trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
         linkedinUrl: profileForm.linkedinUrl.trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
-        behanceUrl: profileForm.behanceUrl.trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
-        dribbbleUrl: profileForm.dribbbleUrl.trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
+        behanceUrl: '',
+        dribbbleUrl: '',
         messengerUrl: (profileForm.messengerUrl || '').trim().slice(0, BLUEPRINT_LIMITS.PROFILE_URL_MAX),
         isPublic: true,
       };
+
+      if (
+        cleanFields.studioName.length < BLUEPRINT_LIMITS.PROFILE_NAME_MIN ||
+        cleanFields.headline.length < BLUEPRINT_LIMITS.PROFILE_HEADLINE_MIN ||
+        cleanFields.subheadline.length < BLUEPRINT_LIMITS.PROFILE_SUBHEADLINE_MIN ||
+        cleanFields.location.length < BLUEPRINT_LIMITS.PROFILE_LOCATION_MIN ||
+        cleanFields.availabilityLabel.length < BLUEPRINT_LIMITS.PROFILE_AVAILABILITY_MIN
+      ) {
+        setProfileNotice('Please ensure studio name, headline, subheadline, location, and role meet minimum length.');
+        return;
+      }
 
       const docRef = doc(db, 'studio_profile', 'main');
       if (hasFirestoreProfile) {
@@ -1101,34 +1122,6 @@ export function StudioAdminDrawer({
                         value={profileForm.linkedinUrl}
                         onChange={(e) =>
                           setProfileForm({ ...profileForm, linkedinUrl: e.target.value })
-                        }
-                        className={inputClass}
-                      />
-                    </label>
-                    <label className="block space-y-1">
-                      <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                        Behance URL
-                      </span>
-                      <input
-                        type="url"
-                        maxLength={BLUEPRINT_LIMITS.PROFILE_URL_MAX}
-                        value={profileForm.behanceUrl}
-                        onChange={(e) =>
-                          setProfileForm({ ...profileForm, behanceUrl: e.target.value })
-                        }
-                        className={inputClass}
-                      />
-                    </label>
-                    <label className="block space-y-1">
-                      <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                        Dribbble URL
-                      </span>
-                      <input
-                        type="url"
-                        maxLength={BLUEPRINT_LIMITS.PROFILE_URL_MAX}
-                        value={profileForm.dribbbleUrl}
-                        onChange={(e) =>
-                          setProfileForm({ ...profileForm, dribbbleUrl: e.target.value })
                         }
                         className={inputClass}
                       />

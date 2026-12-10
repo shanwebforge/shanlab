@@ -128,11 +128,6 @@ export function ContactSection({
     },
   ].filter((c) => Boolean(c.url));
 
-  const extraLinks = [
-    { label: 'Behance', url: sanitizeExternalUrl(profile.behanceUrl) },
-    { label: 'Dribbble', url: sanitizeExternalUrl(profile.dribbbleUrl) },
-  ].filter((c) => Boolean(c.url));
-
   return (
     <section
       id="contact"
@@ -155,39 +150,25 @@ export function ContactSection({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-xl">
             <p className="text-xs font-mono font-medium text-indigo-600 dark:text-indigo-400">
-              {profile.location} · {profile.availabilityLabel}
+              {profile.location}
             </p>
             <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
               Connect with {profile.studioName}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              সরাসরি যোগাযোগ বা প্রজেক্ট সংক্রান্ত যে কোনো প্রয়োজনে WhatsApp, Telegram, Email বা অন্যান্য চ্যানেলে নক দিন।
+              Reach out directly via WhatsApp, Telegram, Messenger, or Email for project inquiries and support.
             </p>
           </div>
 
-          {(extraLinks.length > 0 || (showAdminControl && onOpenAdmin)) && (
+          {showAdminControl && onOpenAdmin && (
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              {extraLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
-                >
-                  <span>{link.label}</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </a>
-              ))}
-              {showAdminControl && onOpenAdmin && (
-                <button
-                  type="button"
-                  onClick={onOpenAdmin}
-                  className="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-colors cursor-pointer"
-                >
-                  AI Studio Admin
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-colors cursor-pointer"
+              >
+                AI Studio Admin
+              </button>
             </div>
           )}
         </div>

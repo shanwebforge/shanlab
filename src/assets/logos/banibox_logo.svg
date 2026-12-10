@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="banibox-grad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#064E3B" />
+    </linearGradient>
+    <linearGradient id="banibox-gold" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <filter id="banibox-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#064E3B" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#banibox-grad)" filter="url(#banibox-shadow)" />
+  <!-- Elegant Quote Marks Box / Open Book -->
+  <rect x="26" y="26" width="68" height="68" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FBBF24" stroke-width="2" stroke-opacity="0.5" />
+  <!-- Bengali Quote Mark Left -->
+  <path d="M44 48 C44 42 48 38 54 38 L54 44 C50 44 49 46 49 50 L54 50 L54 62 L44 62 Z" fill="url(#banibox-gold)" />
+  <!-- Bengali Quote Mark Right -->
+  <path d="M66 48 C66 42 70 38 76 38 L76 44 C72 44 71 46 71 50 L76 50 L76 62 L66 62 Z" fill="url(#banibox-gold)" />
+  <!-- Subtle Inspiring Star Sparkle -->
+  <circle cx="60" cy="78" r="3" fill="#FBBF24" />
+  <line x1="42" y1="78" x2="54" y2="78" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6" />
+  <line x1="66" y1="78" x2="78" y2="78" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6" />
+</svg>

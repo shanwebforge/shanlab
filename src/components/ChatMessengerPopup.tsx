@@ -34,11 +34,11 @@ export function ChatMessengerPopup({ profile }: ChatMessengerPopupProps) {
   const quickPrompts = [
     {
       label: '📱 APK Download Help',
-      text: 'Hi ShanLab, I need help downloading or installing the MyToolBD Android APK.',
+      text: 'Hi ShanLab, I need help downloading or installing one of your Android APKs.',
     },
     {
       label: '🌐 Web Platform Feedback',
-      text: 'Hi ShanLab, I checked out your live web platforms (MyToolBD / DeenAlo / MBazar) and want to give feedback.',
+      text: 'Hi ShanLab, I checked out your live web platforms (MyToolBD / DeenAlo / GoApk / BaniBox / MBazar) and want to share feedback.',
     },
     {
       label: '💼 New Project / Work',
@@ -46,7 +46,7 @@ export function ChatMessengerPopup({ profile }: ChatMessengerPopupProps) {
     },
     {
       label: '👋 Just Saying Hello',
-      text: 'Hi ShanLab, love your digital hub and work storage! Wanted to connect.',
+      text: 'Hi ShanLab, wanted to connect regarding your apps and web platforms.',
     },
   ];
 
@@ -172,7 +172,7 @@ export function ChatMessengerPopup({ profile }: ChatMessengerPopupProps) {
               <>
                 <div className="space-y-1.5">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Welcome to ShanLab Hub! Select a common topic or type a message below:
+                    Welcome to ShanLab! Select a common topic or type a message below:
                   </p>
                   <div className="space-y-1.5 pt-1">
                     {quickPrompts.map((p) => (
@@ -324,7 +324,7 @@ export function ChatMessengerPopup({ profile }: ChatMessengerPopupProps) {
 
           {/* Footer note */}
           <div className="p-3 text-[11px] font-mono text-center text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/5">
-            ShanLab · Digital Hub &amp; Storage · Typically replies within minutes
+            ShanLab · Sylhet, Moulvibazar · Typically replies within minutes
           </div>
         </div>
       )}

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { User, onAuthStateChanged } from 'firebase/auth';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import {
-  ArrowDown,
   ArrowUpRight,
   Download,
   ExternalLink,
@@ -15,6 +14,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import { AppStoreCard } from './components/AppStoreCard';
 import { ArtworkFrame, ProjectLogoBadge } from './components/ArtworkFrame';
 import { ChatMessengerPopup } from './components/ChatMessengerPopup';
 import { ContactSection } from './components/ContactSection';
@@ -80,7 +80,7 @@ function WorkCard({
           <ArtworkFrame work={work} />
           {isApk && (
             <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-emerald-600/90 text-white text-[10px] font-mono font-semibold tracking-wider uppercase shadow-xs">
-              Direct APK v1.2.0
+              {work.version ? `Direct APK ${work.version}` : 'Direct APK'}
             </div>
           )}
         </div>
@@ -244,6 +244,16 @@ export default function App() {
           featured: Boolean(data.featured),
           visibility: data.visibility === 'private' ? 'private' : 'public',
           ownerId: String(data.ownerId || ''),
+          version: data.version ? String(data.version) : undefined,
+          fileSize: data.fileSize ? String(data.fileSize) : undefined,
+          apkDownloadUrl: data.apkDownloadUrl ? String(data.apkDownloadUrl) : undefined,
+          releaseRepoUrl: data.releaseRepoUrl ? String(data.releaseRepoUrl) : undefined,
+          changelog: Array.isArray(data.changelog) ? data.changelog.map(String) : undefined,
+          minAndroid: data.minAndroid ? String(data.minAndroid) : undefined,
+          packageName: data.packageName ? String(data.packageName) : undefined,
+          sha256: data.sha256 ? String(data.sha256) : undefined,
+          rating: data.rating ? String(data.rating) : undefined,
+          downloadsCount: data.downloadsCount ? String(data.downloadsCount) : undefined,
         };
       });
       setFirestoreWorks(items);
@@ -269,7 +279,10 @@ export default function App() {
           studioName: String(data.studioName || DEFAULT_STUDIO_PROFILE.studioName),
           headline: String(data.headline || DEFAULT_STUDIO_PROFILE.headline),
           subheadline: String(data.subheadline || DEFAULT_STUDIO_PROFILE.subheadline),
-          location: String(data.location || DEFAULT_STUDIO_PROFILE.location),
+          location:
+            data.location && !String(data.location).toLowerCase().includes('dhaka')
+              ? String(data.location)
+              : DEFAULT_STUDIO_PROFILE.location,
           availabilityLabel: String(
             data.availabilityLabel || DEFAULT_STUDIO_PROFILE.availabilityLabel,
           ),
@@ -295,22 +308,61 @@ export default function App() {
     fetchStudioProfile();
   }, [fetchWorks, fetchStudioProfile]);
 
-  // Combine Firestore works with starter fallback
+  // Merge Firestore works with starter catalog so newly added APKs/web portals always appear
   const activeCatalogue = useMemo(() => {
-    if (firestoreWorks.length > 0) {
-      return firestoreWorks;
+    if (firestoreWorks.length === 0) {
+      return STARTER_SHOWCASE_WORKS;
     }
-    return STARTER_SHOWCASE_WORKS;
-  }, [firestoreWorks]);
+
+    const starterMap = new Map(STARTER_SHOWCASE_WORKS.map((item) => [item.id, item]));
+    const firestoreMap = new Map(firestoreWorks.map((item) => [item.id, item]));
+    const merged: PortfolioWork[] = [];
+
+    for (const starter of STARTER_SHOWCASE_WORKS) {
+      const fsItem = firestoreMap.get(starter.id);
+      if (fsItem) {
+        if (fsItem.visibility === 'private' && !isAdmin) continue;
+        merged.push({
+          ...starter,
+          ...fsItem,
+          liveUrl:
+            starter.category === 'app'
+              ? starter.liveUrl
+              : fsItem.liveUrl || starter.liveUrl,
+          repoOrStoreUrl: starter.repoOrStoreUrl || fsItem.repoOrStoreUrl,
+          logoUrl: fsItem.logoUrl || starter.logoUrl,
+          apkDownloadUrl: fsItem.apkDownloadUrl || starter.apkDownloadUrl,
+          releaseRepoUrl: fsItem.releaseRepoUrl || starter.releaseRepoUrl,
+          version: fsItem.version || starter.version,
+          fileSize: fsItem.fileSize || starter.fileSize,
+          minAndroid: fsItem.minAndroid || starter.minAndroid,
+          packageName: fsItem.packageName || starter.packageName,
+          rating: fsItem.rating || starter.rating,
+          downloadsCount: fsItem.downloadsCount || starter.downloadsCount,
+          changelog: fsItem.changelog?.length ? fsItem.changelog : starter.changelog,
+        });
+      } else {
+        merged.push(starter);
+      }
+    }
+
+    for (const fsItem of firestoreWorks) {
+      if (!starterMap.has(fsItem.id)) {
+        merged.push(fsItem);
+      }
+    }
+
+    return merged;
+  }, [firestoreWorks, isAdmin]);
 
   // Dedicated sections
-  const appWorks = useMemo(
-    () => activeCatalogue.filter((w) => w.category === 'app'),
+  const webWorks = useMemo(
+    () => activeCatalogue.filter((w) => w.category === 'web'),
     [activeCatalogue],
   );
 
-  const webWorks = useMemo(
-    () => activeCatalogue.filter((w) => w.category === 'web'),
+  const appWorks = useMemo(
+    () => activeCatalogue.filter((w) => w.category === 'app'),
     [activeCatalogue],
   );
 
@@ -347,38 +399,32 @@ export default function App() {
               {studioProfile.studioName}
             </a>
 
-            {/* Desktop Navigation Anchors - direct smooth jumping */}
+            {/* Desktop Navigation Anchors */}
             <nav
               aria-label="Primary"
               className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-300"
             >
               <a
-                href="#apps"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors"
+                href="#web"
+                className="hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
-                Android APKs ({appWorks.length})
+                Web ({webWorks.length})
               </a>
               <a
-                href="#web"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors"
+                href="#apps"
+                className="hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
-                Web Portals ({webWorks.length})
+                Apps ({appWorks.length})
               </a>
               <a
                 href="#graphics"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors"
+                className="hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
-                Graphics ({graphicsWorks.length})
-              </a>
-              <a
-                href="#releases"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors"
-              >
-                Releases
+                Design ({graphicsWorks.length})
               </a>
               <a
                 href="#faq"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors"
+                className="hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
                 FAQ
               </a>
@@ -418,15 +464,15 @@ export default function App() {
       </header>
 
       <main className="flex-1">
-        {/* Clean, Mobile-First Workspace Directory Header */}
+        {/* Clean Hero Introduction & Search */}
         <section className="border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0F1117] py-8 sm:py-12">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
             <div className="space-y-2 max-w-2xl">
               <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-                {studioProfile.studioName}
+                {studioProfile.studioName} — Apps, Web Platforms &amp; Design
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                লাইভ ওয়েব প্ল্যাটফর্ম লিঙ্ক, সরাসরি ডাউনলোডযোগ্য অ্যান্ড্রয়েড APK প্যাকেজ এবং গ্রাফিক্স প্রজেক্টগুলো নিচে ক্যাটাগরি অনুসারে সরাসরি দেওয়া আছে।
+                Welcome to the official hub for {studioProfile.studioName} applications and digital products. Explore live web portals, download verified Android APK builds directly from our release repositories, and browse visual brand systems.
               </p>
             </div>
 
@@ -437,7 +483,7 @@ export default function App() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search projects (e.g. MyToolBD, DeenAlo, MBazar, APK)..."
+                placeholder="Search web apps, Android APKs, or design projects..."
                 className="w-full pl-10 pr-10 py-3 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 dark:bg-white/5 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-[#111318]"
               />
               {searchQuery && (
@@ -451,43 +497,10 @@ export default function App() {
                 </button>
               )}
             </div>
-
-            {/* Quick Anchor Jumps (When Not Searching) */}
-            {!searchQuery && (
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                <span className="text-slate-400 font-mono text-[11px] mr-1">
-                  Jump to:
-                </span>
-                <a
-                  href="#apps"
-                  className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-medium transition-colors flex items-center gap-1.5"
-                >
-                  <Smartphone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>Android APKs ({appWorks.length})</span>
-                  <ArrowDown className="w-3 h-3 text-slate-400" />
-                </a>
-                <a
-                  href="#web"
-                  className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-medium transition-colors flex items-center gap-1.5"
-                >
-                  <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span>Web Portals ({webWorks.length})</span>
-                  <ArrowDown className="w-3 h-3 text-slate-400" />
-                </a>
-                <a
-                  href="#graphics"
-                  className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-medium transition-colors flex items-center gap-1.5"
-                >
-                  <Layers className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span>Graphics ({graphicsWorks.length})</span>
-                  <ArrowDown className="w-3 h-3 text-slate-400" />
-                </a>
-              </div>
-            )}
           </div>
         </section>
 
-        {/* Content Area: If Searching, show search results; Otherwise show dedicated sections */}
+        {/* Content Area: Search Results or Web -> Apps -> Design */}
         {searchQuery ? (
           <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
             <div className="flex items-center justify-between text-xs text-slate-500 pb-2 border-b border-slate-200 dark:border-white/10">
@@ -510,51 +523,19 @@ export default function App() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {searchResults.map((work) => (
-                  <WorkCard key={work.id} work={work} onSelect={setSelectedWork} />
+                  <AppStoreCard
+                    key={work.id}
+                    work={work}
+                    onSelect={setSelectedWork}
+                    featured={work.featured}
+                  />
                 ))}
               </div>
             )}
           </section>
         ) : (
           <div className="space-y-14 sm:space-y-20 py-10 sm:py-16">
-            {/* SECTION 1: ANDROID APPLICATIONS & DIRECT APK DOWNLOADS */}
-            <section id="apps" className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 scroll-mt-20">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/10">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Smartphone className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                    <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-                      Android Applications &amp; APK Downloads
-                    </h2>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                    অফিসিয়াল Android APK প্যাকেজ সরাসরি ডাউনলোড করুন (মোবাইলে এক ক্লিকে ইনস্টলযোগ্য)।
-                  </p>
-                </div>
-                <span className="text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-200/80 dark:border-emerald-500/20 shrink-0 self-start sm:self-auto">
-                  {appWorks.length} Android Apps
-                </span>
-              </div>
-
-              {worksLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {[0, 1].map((i) => (
-                    <div
-                      key={i}
-                      className="h-64 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse"
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {appWorks.map((work) => (
-                    <WorkCard key={work.id} work={work} onSelect={setSelectedWork} />
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* SECTION 2: WEB APPLICATIONS & PLATFORMS */}
+            {/* SECTION 1: WEB APPLICATIONS & PLATFORMS */}
             <section id="web" className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 scroll-mt-20">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/10">
                 <div className="space-y-1">
@@ -565,7 +546,7 @@ export default function App() {
                     </h2>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                    লাইভ ব্রাউজ করুন এবং ব্যবহার করুন ShanLab-এর ডেভেলপ করা প্রোডাকশন ওয়েব পোর্টালসমূহ।
+                    Production web apps, utility hubs, and community portals live on the web.
                   </p>
                 </div>
                 <span className="text-xs font-mono font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-lg border border-indigo-200/80 dark:border-indigo-500/20 shrink-0 self-start sm:self-auto">
@@ -591,18 +572,60 @@ export default function App() {
               )}
             </section>
 
-            {/* SECTION 3: GRAPHIC DESIGN & BRAND SHOWCASE */}
+            {/* SECTION 2: ANDROID APPLICATIONS & DIRECT APK DOWNLOADS */}
+            <section id="apps" className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 scroll-mt-20">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/10">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Smartphone className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                    <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
+                      Android Applications &amp; APK Downloads
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    Tap any app card to view full release details, package specifications, and direct APK downloads.
+                  </p>
+                </div>
+                <span className="text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-200/80 dark:border-emerald-500/20 shrink-0 self-start sm:self-auto">
+                  {appWorks.length} Android Apps
+                </span>
+              </div>
+
+              {worksLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {[0, 1].map((i) => (
+                    <div
+                      key={i}
+                      className="h-64 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {appWorks.map((work) => (
+                    <AppStoreCard
+                      key={work.id}
+                      work={work}
+                      onSelect={setSelectedWork}
+                      featured={work.featured}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* SECTION 3: DESIGN & BRAND IDENTITY */}
             <section id="graphics" className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 scroll-mt-20">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/10">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <Layers className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                     <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-                      Graphic Design &amp; Brand Identity
+                      Design &amp; Brand Identity
                     </h2>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                    ব্র্যান্ড আইডেন্টিটি সিস্টেম, ভেক্টর আর্টওয়ার্কস এবং সোশ্যাল মিডিয়া ডিজাইন কালেকশন।
+                    Visual identity systems, editorial layouts, and custom brand assets.
                   </p>
                 </div>
                 <span className="text-xs font-mono font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-200/80 dark:border-amber-500/20 shrink-0 self-start sm:self-auto">
@@ -630,107 +653,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Shipped Releases & Production Overview */}
-        <section id="releases" className="border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0F1117] py-10 sm:py-14 scroll-mt-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-            <div className="space-y-1">
-              <h2 className="text-xl font-display font-semibold text-slate-900 dark:text-white">
-                Release Overview &amp; Shipped Packages
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Recent production deployments and mobile application binaries.
-              </p>
-            </div>
-
-            <div className="divide-y divide-slate-100 dark:divide-white/5 border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden bg-[#F9FAFB] dark:bg-[#111318]">
-              <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900 dark:text-white text-sm">
-                      MyToolBD Android Application (APK v1.2.0)
-                    </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                      Latest APK
-                    </span>
-                  </div>
-                  <p className="text-slate-500 dark:text-slate-400 mt-0.5">
-                    130+ calculators, unit converters, and developer formatters. Offline-ready standalone Android build.
-                  </p>
-                </div>
-                <a
-                  href="https://github.com/shanzfy/mytoolbd/releases/download/v1.2.0/mytoolbd-release.apk"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shrink-0 transition-colors shadow-xs"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download v1.2.0 APK (24MB)</span>
-                </a>
-              </div>
-
-              <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div>
-                  <span className="font-bold text-slate-900 dark:text-white text-sm">
-                    DeenAlo — ইসলামিক জীবনসঙ্গী (Web &amp; PWA)
-                  </span>
-                  <p className="text-slate-500 dark:text-slate-400 mt-0.5">
-                    Daily prayer schedules, interactive Qibla compass dial, Quran audio, and Zakat tools on Firebase.
-                  </p>
-                </div>
-                <a
-                  href="https://deenalo.web.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-medium border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200 rounded-xl shrink-0 transition-colors"
-                >
-                  <span>Open deenalo.web.app</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div>
-                  <span className="font-bold text-slate-900 dark:text-white text-sm">
-                    MBazar · মৌলভীবাজার জেলা পোর্টাল
-                  </span>
-                  <p className="text-slate-500 dark:text-slate-400 mt-0.5">
-                    Civic emergency and local healthcare e-service directory covering 7 upazilas of Moulvibazar.
-                  </p>
-                </div>
-                <a
-                  href="https://mbazar.pages.dev"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-medium border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200 rounded-xl shrink-0 transition-colors"
-                >
-                  <span>Open mbazar.pages.dev</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div>
-                  <span className="font-bold text-slate-900 dark:text-white text-sm">
-                    DrSylhet | Health &amp; Diagnostic Directory
-                  </span>
-                  <p className="text-slate-500 dark:text-slate-400 mt-0.5">
-                    Comprehensive healthcare directory for Sylhet with specialist listings and hospital contacts.
-                  </p>
-                </div>
-                <a
-                  href="https://drsylhet.web.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-medium border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200 rounded-xl shrink-0 transition-colors"
-                >
-                  <span>Open drsylhet.web.app</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* FAQ Section */}
         <FaqSection />
 
@@ -753,11 +675,14 @@ export default function App() {
             <a href="#top" className="hover:text-slate-800 dark:hover:text-slate-200">
               Top
             </a>
-            <a href="#apps" className="hover:text-slate-800 dark:hover:text-slate-200">
-              APKs
-            </a>
             <a href="#web" className="hover:text-slate-800 dark:hover:text-slate-200">
               Web
+            </a>
+            <a href="#apps" className="hover:text-slate-800 dark:hover:text-slate-200">
+              Apps
+            </a>
+            <a href="#graphics" className="hover:text-slate-800 dark:hover:text-slate-200">
+              Design
             </a>
             <a href="#faq" className="hover:text-slate-800 dark:hover:text-slate-200">
               FAQ

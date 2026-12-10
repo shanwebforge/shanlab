@@ -9,34 +9,34 @@ interface FaqItem {
 
 const FAQ_ITEMS: FaqItem[] = [
   {
-    id: 'hub-purpose',
-    question: 'What is ShanLab Hub (কাজের ঘর ও স্টোরেজ)?',
+    id: 'about-shanlab',
+    question: 'What is ShanLab?',
     answer:
-      'ShanLab Hub is a centralized digital workspace and repository for all our created web applications, downloadable Android APK releases, graphic design assets, and latest release updates. Everything is organized so visitors can easily find live websites, download mobile apps in one click, or chat with us directly via the Messenger popup.',
+      'ShanLab is a showcase and release directory for our live web platforms, downloadable Android APK applications, and brand design projects. Everything is organized into Web, Apps, and Design sections so you can launch websites, inspect app specs, or download APKs quickly.',
   },
   {
-    id: 'apps',
-    question: 'How can I download and install the Android APKs listed here?',
+    id: 'web-platforms',
+    question: 'Which live web platforms are featured in the Web section?',
     answer:
-      'In the App List, click the direct "Download APK" button (e.g. for MyToolBD v1.2.0) to download the APK package directly to your Android device. Once downloaded, tap the file to install (make sure "Install from unknown sources" or your browser permission is enabled).',
+      'The Web section features live production platforms including MyToolBD, DeenAlo, GoApk, BaniBox, MBazar, DrSylhet, and SNUnite. Each card lets you open the live site directly or view project details.',
   },
   {
-    id: 'live-projects',
-    question: 'Are the websites in the Web List live production deployments?',
+    id: 'apps-and-apks',
+    question: 'How do I view app details and download Android APKs?',
     answer:
-      'Yes. MyToolBD, DeenAlo, MBazar, DrSylhet, and SNUnite are active live production web platforms built end-to-end—engineered with React, TypeScript, Firebase, Next.js, and Tailwind CSS.',
+      'In the Apps section, click any app card (such as MyToolBD, DeenAlo, Bangla TV, or MyShamshernagar) to open its full detail view with version info, changelog, package specs, and installation steps—or use the Download APK and Releases buttons directly on the card.',
   },
   {
-    id: 'chat-support',
-    question: 'How do I use the floating Messenger chat popup at the bottom?',
+    id: 'design-work',
+    question: 'What is included in the Design & Brand Identity section?',
     answer:
-      'Click the floating circular chat icon in the bottom-right corner to open the Messenger popup. You can send a direct Facebook Messenger note, launch a WhatsApp chat, ping on Telegram, or copy our direct email address instantly.',
+      'The Design section presents visual identity systems, print posters, and custom brand assets. Click any project card to view high-resolution previews and project notes.',
   },
   {
-    id: 'collaborate',
-    question: 'How can we collaborate on a custom website, app, or brand system?',
+    id: 'support-contact',
+    question: 'How can I reach out for app support or collaboration?',
     answer:
-      'Use the floating Messenger popup or any channel in the Contact section below—message on WhatsApp or Facebook Messenger for quick responses, or email shandesignerbd@gmail.com.',
+      'Use the floating chat button in the bottom-right corner or visit the Contact section below to connect directly via WhatsApp, Telegram, Facebook Messenger, GitHub, LinkedIn, or email.',
   },
 ];
 
@@ -61,7 +61,7 @@ export function FaqSection() {
             Frequently asked about ShanLab
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            Details on our engineering stack, app downloads, design process, and ways to collaborate.
+            Answers about our live web platforms, Android APK releases, design showcase, and contact channels.
           </p>
         </div>
 

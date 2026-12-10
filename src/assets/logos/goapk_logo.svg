@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="goapk-grad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="goapk-accent" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <filter id="goapk-glow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#059669" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#goapk-grad)" filter="url(#goapk-glow)" />
+  <!-- Android Antenna -->
+  <circle cx="45" cy="38" r="3.5" fill="#FFFFFF" fill-opacity="0.9" />
+  <circle cx="75" cy="38" r="3.5" fill="#FFFFFF" fill-opacity="0.9" />
+  <line x1="43" y1="36" x2="35" y2="26" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+  <line x1="77" y1="36" x2="85" y2="26" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+  <!-- APK Package Box / Play Arrow -->
+  <path d="M60 46 L86 61 L86 91 L60 106 L34 91 L34 61 Z" fill="#FFFFFF" fill-opacity="0.15" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" />
+  <path d="M60 46 L60 106" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.3" />
+  <path d="M60 76 L86 61" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.3" />
+  <path d="M60 76 L34 61" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.3" />
+  <!-- Centered Play Download Triangle -->
+  <polygon points="54,66 54,86 72,76" fill="#FFFFFF" />
+</svg>

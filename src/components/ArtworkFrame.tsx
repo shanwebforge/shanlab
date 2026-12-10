@@ -25,20 +25,20 @@ export function ProjectLogoBadge({
 
   if (hasLogo) {
     return (
-      <div className="h-10 min-w-[2.5rem] max-w-[120px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/95 border border-slate-200/90 dark:border-white/20 shadow-xs flex items-center justify-center shrink-0">
+      <div className="w-full h-full flex items-center justify-center shrink-0">
         <img
           src={logoUrl}
           alt={`${title} logo`}
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="max-h-6 w-auto object-contain"
+          className="max-h-full max-w-full object-contain"
         />
       </div>
     );
   }
 
   return (
-    <div className="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-500/15 border border-violet-200/80 dark:border-violet-400/30 text-violet-700 dark:text-violet-300 flex items-center justify-center text-xs font-display font-bold tracking-tight shrink-0">
+    <div className="w-full h-full rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-display font-bold tracking-tight shrink-0">
       {initials || 'SL'}
     </div>
   );
