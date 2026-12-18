@@ -31,14 +31,14 @@ export function ProjectLogoBadge({
           alt={`${title} logo`}
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="max-h-full max-w-full object-contain"
+          className="max-h-full max-w-full object-contain rounded-lg"
         />
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-xs font-display font-bold tracking-tight shrink-0">
+    <div className="w-full h-full rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-[#2EE6A6] flex items-center justify-center text-xs font-display font-bold tracking-tight shrink-0">
       {initials || 'SL'}
     </div>
   );
@@ -51,7 +51,7 @@ export function ArtworkFrame({ work, className = '' }: ArtworkFrameProps) {
   if (hasImage) {
     return (
       <div
-        className={`relative w-full h-full overflow-hidden bg-slate-100 dark:bg-[#0D101B] ${className}`}
+        className={`relative w-full h-full overflow-hidden bg-slate-100 dark:bg-[#08161C] ${className}`}
       >
         <img
           src={work.imageUrl}
@@ -67,87 +67,34 @@ export function ArtworkFrame({ work, className = '' }: ArtworkFrameProps) {
 
   return (
     <div
-      className={`relative w-full h-full overflow-hidden flex flex-col justify-between p-6 select-none ${
+      className={`relative w-full h-full overflow-hidden flex flex-col justify-between p-5 select-none ${
         work.category === 'web'
-          ? 'bg-gradient-to-br from-slate-900 to-violet-950 text-slate-100'
+          ? 'bg-gradient-to-br from-[#0A1F26] to-[#0E3B36] text-emerald-50'
           : work.category === 'app'
-            ? 'bg-gradient-to-br from-violet-50 to-cyan-50 dark:from-violet-950/60 dark:to-slate-900 text-slate-900 dark:text-slate-100'
-            : 'bg-gradient-to-br from-violet-600 to-indigo-700 text-white'
+            ? 'bg-gradient-to-br from-[#0A2524] to-[#07161B] text-emerald-50'
+            : 'bg-gradient-to-br from-[#0C2F2B] to-[#091D23] text-emerald-50'
       } ${className}`}
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-mono opacity-75">
+        <span className="text-xs font-mono opacity-80">
           {categoryLabel(work.category)} · {work.year}
         </span>
-        {work.category === 'web' && <Globe className="w-4 h-4 opacity-80" />}
-        {work.category === 'app' && (
-          <Smartphone className="w-4 h-4 opacity-80 text-violet-600 dark:text-violet-400" />
-        )}
-        {work.category === 'graphics' && <Layers className="w-4 h-4 opacity-90" />}
+        {work.category === 'web' && <Globe className="w-4 h-4 text-[#2EE6A6]" />}
+        {work.category === 'app' && <Smartphone className="w-4 h-4 text-[#2EE6A6]" />}
+        {work.category === 'graphics' && <Layers className="w-4 h-4 text-[#2EE6A6]" />}
       </div>
 
-      <div className="my-auto py-4">
-        {work.category === 'web' && (
-          <svg
-            viewBox="0 0 320 140"
-            className="w-full h-auto max-h-36 opacity-90"
-            aria-hidden="true"
-          >
-            <rect
-              x="4"
-              y="8"
-              width="312"
-              height="124"
-              rx="8"
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity="0.25"
-            />
-            <line x1="4" y1="30" x2="316" y2="30" stroke="currentColor" strokeOpacity="0.2" />
-            <circle cx="20" cy="19" r="3" fill="currentColor" fillOpacity="0.4" />
-            <circle cx="31" cy="19" r="3" fill="currentColor" fillOpacity="0.4" />
-            <circle cx="42" cy="19" r="3" fill="currentColor" fillOpacity="0.4" />
-            <rect x="20" y="44" width="110" height="72" rx="4" fill="#8B5CF6" fillOpacity="0.85" />
-            <rect x="144" y="44" width="156" height="22" rx="3" fill="currentColor" fillOpacity="0.16" />
-            <rect x="144" y="76" width="96" height="40" rx="3" fill="currentColor" fillOpacity="0.1" />
-            <rect x="250" y="76" width="50" height="40" rx="3" fill="currentColor" fillOpacity="0.2" />
-          </svg>
-        )}
-
-        {work.category === 'app' && (
-          <svg viewBox="0 0 320 140" className="w-full h-auto max-h-36" aria-hidden="true">
-            <rect
-              x="108"
-              y="6"
-              width="104"
-              height="128"
-              rx="16"
-              fill="currentColor"
-              fillOpacity="0.08"
-              stroke="currentColor"
-              strokeOpacity="0.25"
-              strokeWidth="2"
-            />
-            <rect x="142" y="14" width="36" height="5" rx="2.5" fill="currentColor" fillOpacity="0.25" />
-            <rect x="120" y="30" width="80" height="30" rx="6" fill="#7C3AED" />
-            <rect x="120" y="68" width="80" height="16" rx="4" fill="currentColor" fillOpacity="0.12" />
-            <rect x="120" y="90" width="52" height="16" rx="4" fill="currentColor" fillOpacity="0.12" />
-            <rect x="176" y="90" width="24" height="16" rx="4" fill="#06B6D4" fillOpacity="0.4" />
-          </svg>
-        )}
-
-        {work.category === 'graphics' && (
-          <svg viewBox="0 0 320 140" className="w-full h-auto max-h-36" aria-hidden="true">
-            <circle cx="96" cy="70" r="48" fill="#FFFFFF" fillOpacity="0.95" />
-            <polygon points="150,22 252,22 201,118" fill="#0F172A" fillOpacity="0.9" />
-            <rect x="228" y="68" width="54" height="50" fill="#FFFFFF" fillOpacity="0.3" />
-          </svg>
-        )}
+      <div className="my-auto flex items-center justify-center py-4">
+        <div className="w-16 h-16 rounded-2xl bg-[#0D2B2F]/90 border border-[#2EE6A6]/25 p-3 flex items-center justify-center shadow-lg">
+          <ProjectLogoBadge logoUrl={work.logoUrl} title={work.title} />
+        </div>
       </div>
 
       <div className="flex items-end justify-between gap-4">
         <p className="text-sm font-display font-semibold tracking-tight truncate">{work.title}</p>
-        <span className="text-xs font-mono opacity-75 shrink-0">{work.client}</span>
+        <span className="text-xs font-mono text-emerald-200/75 shrink-0 truncate max-w-[140px]">
+          {work.version || work.client}
+        </span>
       </div>
     </div>
   );

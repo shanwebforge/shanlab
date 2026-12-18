@@ -2,20 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { User, onAuthStateChanged } from 'firebase/auth';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import {
-  ArrowUpRight,
-  Download,
-  ExternalLink,
-  Globe,
-  Layers,
+  MapPin,
+  Menu,
   Moon,
+  RefreshCw,
   Search,
   SlidersHorizontal,
-  Smartphone,
   Sun,
   X,
 } from 'lucide-react';
 import { AppStoreCard } from './components/AppStoreCard';
-import { ArtworkFrame, ProjectLogoBadge } from './components/ArtworkFrame';
 import { ChatMessengerPopup } from './components/ChatMessengerPopup';
 import { ContactSection } from './components/ContactSection';
 import { FaqSection } from './components/FaqSection';
@@ -33,13 +29,17 @@ import {
   handleFirestoreError,
 } from './firebase';
 import {
+  GitHubReleaseData,
+  fetchAllGitHubReleases,
+} from './services/githubReleases';
+import {
   PortfolioWork,
   StudioProfile,
   WorkCategory,
-  sanitizeExternalUrl,
 } from './types/portfolio';
 
 type ThemeMode = 'dark' | 'light';
+type FilterTab = 'all' | WorkCategory;
 
 function detectAIStudioEnvironment(): boolean {
   if (typeof window === 'undefined') return false;
@@ -56,134 +56,22 @@ function getInitialTheme(): ThemeMode {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
-function WorkCard({
-  work,
-  onSelect,
-}: {
-  work: PortfolioWork;
-  onSelect: (w: PortfolioWork) => void;
-}) {
-  const liveHref = sanitizeExternalUrl(work.liveUrl);
-  const isApk =
-    work.category === 'app' &&
-    (liveHref.endsWith('.apk') || liveHref.includes('/releases/'));
-  const infoHref = sanitizeExternalUrl(work.repoOrStoreUrl);
-
-  return (
-    <article
-      onClick={() => onSelect(work)}
-      className="group rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111318] hover:border-slate-300 dark:hover:border-white/20 active:scale-[0.99] transition-all flex flex-col justify-between overflow-hidden cursor-pointer shadow-xs"
-    >
-      <div>
-        {/* Thumbnail Frame */}
-        <div className="aspect-[16/10] w-full bg-slate-100 dark:bg-black/40 border-b border-slate-100 dark:border-white/10 overflow-hidden relative">
-          <ArtworkFrame work={work} />
-          {isApk && (
-            <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-emerald-600/90 text-white text-[10px] font-mono font-semibold tracking-wider uppercase shadow-xs">
-              {work.version ? `Direct APK ${work.version}` : 'Direct APK'}
-            </div>
-          )}
-        </div>
-
-        {/* Content */}
-        <div className="p-4 sm:p-5 space-y-2.5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 flex items-center justify-center shrink-0 p-1 overflow-hidden">
-              <ProjectLogoBadge logoUrl={work.logoUrl} title={work.title} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-base font-display font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
-                {work.title}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
-                {work.client} · {work.year}
-              </p>
-            </div>
-          </div>
-
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
-            {work.summary}
-          </p>
-
-          {work.tools.length > 0 && (
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono truncate pt-0.5">
-              {work.tools.join(' · ')}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Action Buttons - Large Touch-Friendly hitboxes */}
-      <div className="p-4 pt-0 border-t border-slate-100 dark:border-white/5 mt-3 pt-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {isApk ? (
-            <a
-              href={liveHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white rounded-xl transition-all whitespace-nowrap shadow-sm shadow-emerald-600/20"
-            >
-              <Download className="w-4 h-4" />
-              <span>Download APK</span>
-            </a>
-          ) : liveHref ? (
-            <a
-              href={liveHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white rounded-xl transition-all whitespace-nowrap shadow-sm shadow-indigo-600/20"
-            >
-              <span>Open Web</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          ) : null}
-
-          {infoHref && (
-            <a
-              href={infoHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 text-xs font-medium border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors whitespace-nowrap"
-            >
-              <span>Info</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect(work);
-          }}
-          className="min-h-[44px] px-2.5 text-xs font-medium text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-        >
-          Details
-        </button>
-      </div>
-    </article>
-  );
-}
-
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
-
   const [firestoreWorks, setFirestoreWorks] = useState<PortfolioWork[]>([]);
   const [worksLoading, setWorksLoading] = useState(true);
   const [studioProfile, setStudioProfile] = useState<StudioProfile>(DEFAULT_STUDIO_PROFILE);
   const [hasFirestoreProfile, setHasFirestoreProfile] = useState(false);
 
-  const [selectedWork, setSelectedWork] = useState<PortfolioWork | null>(null);
-  const [adminOpen, setAdminOpen] = useState(false);
+  const [githubReleases, setGithubReleases] = useState<Record<string, GitHubReleaseData>>({});
+  const [syncingGithub, setSyncingGithub] = useState(false);
 
-  // Search query
+  const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedWork, setSelectedWork] = useState<PortfolioWork | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
 
   const isAIStudio = useMemo(() => detectAIStudioEnvironment(), []);
 
@@ -201,7 +89,7 @@ export default function App() {
       try {
         localStorage.setItem('shanlab-theme', next);
       } catch {
-        // ignore
+        // ignore storage errors
       }
       return next;
     });
@@ -210,7 +98,6 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
-      setAuthReady(true);
     });
     return unsubscribe;
   }, []);
@@ -279,10 +166,7 @@ export default function App() {
           studioName: String(data.studioName || DEFAULT_STUDIO_PROFILE.studioName),
           headline: String(data.headline || DEFAULT_STUDIO_PROFILE.headline),
           subheadline: String(data.subheadline || DEFAULT_STUDIO_PROFILE.subheadline),
-          location:
-            data.location && !String(data.location).toLowerCase().includes('dhaka')
-              ? String(data.location)
-              : DEFAULT_STUDIO_PROFILE.location,
+          location: String(data.location || DEFAULT_STUDIO_PROFILE.location),
           availabilityLabel: String(
             data.availabilityLabel || DEFAULT_STUDIO_PROFILE.availabilityLabel,
           ),
@@ -299,50 +183,86 @@ export default function App() {
         });
       }
     } catch {
-      // Quiet fallback
+      // Quiet fallback to default profile
     }
   }, []);
 
+  const trackedGithubRepos = useMemo(
+    () =>
+      STARTER_SHOWCASE_WORKS.map((w) => w.githubRepo).filter(
+        (repo): repo is string => Boolean(repo),
+      ),
+    [],
+  );
+
+  const syncGithub = useCallback(
+    async (force = false) => {
+      if (trackedGithubRepos.length === 0) return;
+      setSyncingGithub(true);
+      try {
+        const data = await fetchAllGitHubReleases(trackedGithubRepos, force);
+        setGithubReleases(data);
+      } finally {
+        setSyncingGithub(false);
+      }
+    },
+    [trackedGithubRepos],
+  );
+
   useEffect(() => {
-    fetchWorks();
-    fetchStudioProfile();
-  }, [fetchWorks, fetchStudioProfile]);
+    void fetchWorks();
+    void fetchStudioProfile();
+    void syncGithub(false);
+  }, [fetchWorks, fetchStudioProfile, syncGithub]);
 
-  // Merge Firestore works with starter catalog so newly added APKs/web portals always appear
+  // Merge Firestore entries + starter catalog + live GitHub release metadata
   const activeCatalogue = useMemo(() => {
-    if (firestoreWorks.length === 0) {
-      return STARTER_SHOWCASE_WORKS;
-    }
-
     const starterMap = new Map(STARTER_SHOWCASE_WORKS.map((item) => [item.id, item]));
     const firestoreMap = new Map(firestoreWorks.map((item) => [item.id, item]));
     const merged: PortfolioWork[] = [];
 
     for (const starter of STARTER_SHOWCASE_WORKS) {
       const fsItem = firestoreMap.get(starter.id);
-      if (fsItem) {
-        if (fsItem.visibility === 'private' && !isAdmin) continue;
+      if (fsItem && fsItem.visibility === 'private' && !isAdmin) continue;
+
+      const base: PortfolioWork = fsItem
+        ? {
+            ...starter,
+            ...fsItem,
+            logoUrl: fsItem.logoUrl || starter.logoUrl,
+            githubRepo: starter.githubRepo || fsItem.githubRepo,
+            apkDownloadUrl: starter.apkDownloadUrl || fsItem.apkDownloadUrl,
+            apkFileName: starter.apkFileName || fsItem.apkFileName,
+            releaseRepoUrl: starter.releaseRepoUrl || fsItem.releaseRepoUrl,
+            minAndroid: fsItem.minAndroid || starter.minAndroid,
+            packageName: fsItem.packageName || starter.packageName,
+            rating: fsItem.rating || starter.rating,
+          }
+        : starter;
+
+      const gh = base.githubRepo ? githubReleases[base.githubRepo] : undefined;
+      if (gh) {
         merged.push({
-          ...starter,
-          ...fsItem,
-          liveUrl:
-            starter.category === 'app'
-              ? starter.liveUrl
-              : fsItem.liveUrl || starter.liveUrl,
-          repoOrStoreUrl: starter.repoOrStoreUrl || fsItem.repoOrStoreUrl,
-          logoUrl: fsItem.logoUrl || starter.logoUrl,
-          apkDownloadUrl: fsItem.apkDownloadUrl || starter.apkDownloadUrl,
-          releaseRepoUrl: fsItem.releaseRepoUrl || starter.releaseRepoUrl,
-          version: fsItem.version || starter.version,
-          fileSize: fsItem.fileSize || starter.fileSize,
-          minAndroid: fsItem.minAndroid || starter.minAndroid,
-          packageName: fsItem.packageName || starter.packageName,
-          rating: fsItem.rating || starter.rating,
-          downloadsCount: fsItem.downloadsCount || starter.downloadsCount,
-          changelog: fsItem.changelog?.length ? fsItem.changelog : starter.changelog,
+          ...base,
+          repoStatus: gh.status,
+          version: gh.version || base.version,
+          fileSize: gh.fileSize || base.fileSize,
+          apkDownloadUrl: gh.apkDownloadUrl || base.apkDownloadUrl,
+          apkFileName: gh.apkFileName || base.apkFileName,
+          liveUrl: base.category === 'app' ? gh.apkDownloadUrl || base.liveUrl : base.liveUrl,
+          releaseRepoUrl: gh.releaseRepoUrl || base.releaseRepoUrl,
+          releaseDate: gh.releaseDate || base.releaseDate,
+          year: gh.year || base.year,
+          downloadsCount: gh.downloadsCount || base.downloadsCount,
+          sha256: gh.sha256 || base.sha256,
+          changelog: gh.changelog?.length ? gh.changelog : base.changelog,
+          summary:
+            base.category === 'app' && gh.status === 'live' && gh.description
+              ? gh.description
+              : base.summary,
         });
       } else {
-        merged.push(starter);
+        merged.push(base);
       }
     }
 
@@ -353,310 +273,342 @@ export default function App() {
     }
 
     return merged;
-  }, [firestoreWorks, isAdmin]);
+  }, [firestoreWorks, githubReleases, isAdmin]);
 
-  // Dedicated sections
   const webWorks = useMemo(
     () => activeCatalogue.filter((w) => w.category === 'web'),
     [activeCatalogue],
   );
-
   const appWorks = useMemo(
     () => activeCatalogue.filter((w) => w.category === 'app'),
     [activeCatalogue],
   );
-
   const graphicsWorks = useMemo(
     () => activeCatalogue.filter((w) => w.category === 'graphics'),
     [activeCatalogue],
   );
 
-  // Search Results across everything
-  const searchResults = useMemo(() => {
+  const visibleWorks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
     return activeCatalogue.filter((item) => {
+      if (activeTab !== 'all' && item.category !== activeTab) return false;
+      if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
         item.client.toLowerCase().includes(q) ||
+        (item.githubRepo || '').toLowerCase().includes(q) ||
         item.tools.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [activeCatalogue, searchQuery]);
+  }, [activeCatalogue, activeTab, searchQuery]);
+
+  // Keep selected work in sync if GitHub data refreshes while modal is open
+  const activeSelectedWork = useMemo(() => {
+    if (!selectedWork) return null;
+    return activeCatalogue.find((w) => w.id === selectedWork.id) || selectedWork;
+  }, [activeCatalogue, selectedWork]);
+
+  const filterTabs: { id: FilterTab; label: string; count: number }[] = [
+    { id: 'all', label: 'All', count: activeCatalogue.length },
+    { id: 'web', label: 'Web Portals', count: webWorks.length },
+    { id: 'app', label: 'Android APKs', count: appWorks.length },
+    { id: 'graphics', label: 'Design', count: graphicsWorks.length },
+  ];
+
+  const liveApkCount = appWorks.filter((w) => w.repoStatus !== 'unavailable').length;
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#F9FAFB] dark:bg-[#0C0E12] text-slate-900 dark:text-slate-100 antialiased selection:bg-indigo-600 selection:text-white">
-      {/* Sleek, Minimal Navigation - Single row on mobile with zero text wrapping */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0C0E12]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            {/* Wordmark clean and unboxed - without Work Hub next to it */}
-            <a
-              href="#top"
-              className="text-lg sm:text-xl font-display font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap"
-            >
+    <div
+      id="top"
+      className="min-h-screen flex flex-col bg-shanlab-aurora text-slate-900 dark:text-slate-100 antialiased"
+    >
+      {/* Top Bar — 3 concise zones matching reference */}
+      <header className="sticky top-0 z-40 h-14 bg-white/80 dark:bg-[#06151A]/80 backdrop-blur-xl border-b border-emerald-900/10 dark:border-[#1B3E44]/70">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-6">
+          {/* Zone 1: Brand mark + wordmark */}
+          <a
+            href="#top"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+          >
+            <span className="w-8 h-8 rounded-lg bg-emerald-600/12 dark:bg-[#0B2A26] border border-emerald-600/35 dark:border-[#2EE6A6]/60 text-emerald-700 dark:text-[#2EE6A6] flex items-center justify-center font-display font-bold text-sm shadow-xs">
+              S
+            </span>
+            <span className="text-base sm:text-lg font-display font-bold tracking-tight text-slate-900 dark:text-white">
               {studioProfile.studioName}
-            </a>
+            </span>
+          </a>
 
-            {/* Desktop Navigation Anchors */}
-            <nav
-              aria-label="Primary"
-              className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-300"
+          {/* Zone 2: Desktop single-line nav links */}
+          <nav
+            aria-label="Primary"
+            className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-[#9AC5C5]"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveTab('all')}
+              className="hover:text-emerald-700 dark:hover:text-[#2EE6A6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <a
-                href="#web"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                Web ({webWorks.length})
-              </a>
-              <a
-                href="#apps"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                Apps ({appWorks.length})
-              </a>
-              <a
-                href="#graphics"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                Design ({graphicsWorks.length})
-              </a>
-              <a
-                href="#faq"
-                className="hover:text-indigo-600 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                FAQ
-              </a>
-            </nav>
-          </div>
+              Catalog
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('web')}
+              className="hover:text-emerald-700 dark:hover:text-[#2EE6A6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Web
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('app')}
+              className="hover:text-emerald-700 dark:hover:text-[#2EE6A6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              APKs
+            </button>
+            <a
+              href="#faq"
+              className="hover:text-emerald-700 dark:hover:text-[#2EE6A6] transition-colors whitespace-nowrap shrink-0"
+            >
+              FAQ
+            </a>
+            <a
+              href="#contact"
+              className="hover:text-emerald-700 dark:hover:text-[#2EE6A6] transition-colors whitespace-nowrap shrink-0"
+            >
+              Contact
+            </a>
+          </nav>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Zone 3: Compact menu/theme trigger */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-              className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer"
+              className="min-h-[40px] min-w-[40px] rounded-xl border border-emerald-900/12 dark:border-[#21484E] bg-white/70 dark:bg-[#0C2026]/80 text-slate-700 dark:text-[#B9E2DB] hover:border-emerald-500/40 dark:hover:border-[#2EE6A6]/50 flex items-center justify-center transition-colors cursor-pointer"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={menuOpen}
+              className="md:hidden min-h-[40px] min-w-[40px] rounded-xl border border-emerald-900/12 dark:border-[#21484E] bg-white/70 dark:bg-[#0C2026]/80 text-slate-700 dark:text-[#B9E2DB] hover:border-emerald-500/40 dark:hover:border-[#2EE6A6]/50 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
             {isAIStudio && (
               <button
                 type="button"
                 onClick={() => setAdminOpen(true)}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 bg-indigo-50/50 dark:bg-indigo-950/30 rounded-xl hover:bg-indigo-100/50 transition-colors cursor-pointer"
+                className="hidden md:inline-flex min-h-[40px] items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-emerald-700/25 dark:border-[#2EE6A6]/40 text-emerald-800 dark:text-[#2EE6A6] bg-emerald-50/70 dark:bg-[#0B2A26]/70 hover:bg-emerald-100 dark:hover:bg-[#103834] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Admin</span>
+                <span>Admin</span>
               </button>
             )}
+          </div>
+        </div>
 
+        {/* Mobile slide-down menu */}
+        {menuOpen && (
+          <div className="md:hidden border-b border-emerald-900/12 dark:border-[#1E444A] bg-white/95 dark:bg-[#081A20]/95 backdrop-blur-xl px-4 py-3 space-y-1 shadow-xl">
+            <a
+              href="#catalog"
+              onClick={() => {
+                setActiveTab('all');
+                setMenuOpen(false);
+              }}
+              className="block px-3 py-2.5 text-sm font-medium rounded-xl text-slate-800 dark:text-[#DDF6EF] hover:bg-emerald-50 dark:hover:bg-[#102E36]"
+            >
+              All ({activeCatalogue.length})
+            </a>
+            <a
+              href="#catalog"
+              onClick={() => {
+                setActiveTab('web');
+                setMenuOpen(false);
+              }}
+              className="block px-3 py-2.5 text-sm font-medium rounded-xl text-slate-800 dark:text-[#DDF6EF] hover:bg-emerald-50 dark:hover:bg-[#102E36]"
+            >
+              Web Portals ({webWorks.length})
+            </a>
+            <a
+              href="#catalog"
+              onClick={() => {
+                setActiveTab('app');
+                setMenuOpen(false);
+              }}
+              className="block px-3 py-2.5 text-sm font-medium rounded-xl text-slate-800 dark:text-[#DDF6EF] hover:bg-emerald-50 dark:hover:bg-[#102E36]"
+            >
+              Android APKs ({appWorks.length})
+            </a>
+            <a
+              href="#faq"
+              onClick={() => setMenuOpen(false)}
+              className="block px-3 py-2.5 text-sm font-medium rounded-xl text-slate-800 dark:text-[#DDF6EF] hover:bg-emerald-50 dark:hover:bg-[#102E36]"
+            >
+              FAQ
+            </a>
             <a
               href="#contact"
-              className="min-h-[44px] px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition-colors flex items-center justify-center whitespace-nowrap shadow-sm shadow-indigo-600/20"
+              onClick={() => setMenuOpen(false)}
+              className="block px-3 py-2.5 text-sm font-medium rounded-xl text-slate-800 dark:text-[#DDF6EF] hover:bg-emerald-50 dark:hover:bg-[#102E36]"
             >
               Contact
             </a>
+            {isAIStudio && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setAdminOpen(true);
+                }}
+                className="w-full text-left px-3 py-2.5 text-sm font-semibold rounded-xl text-emerald-700 dark:text-[#2EE6A6] hover:bg-emerald-50 dark:hover:bg-[#102E36] cursor-pointer"
+              >
+                Admin Panel
+              </button>
+            )}
           </div>
-        </div>
+        )}
       </header>
 
       <main className="flex-1">
-        {/* Clean Hero Introduction & Search */}
-        <section className="border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0F1117] py-8 sm:py-12">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-            <div className="space-y-2 max-w-2xl">
-              <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-                {studioProfile.studioName} — Apps, Web Platforms &amp; Design
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Welcome to the official hub for {studioProfile.studioName} applications and digital products. Explore live web portals, download verified Android APK builds directly from our release repositories, and browse visual brand systems.
-              </p>
-            </div>
-
-            {/* Live Search Input */}
-            <div className="relative max-w-xl">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search web apps, Android APKs, or design projects..."
-                className="w-full pl-10 pr-10 py-3 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 dark:bg-white/5 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-[#111318]"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="min-h-[44px] min-w-[44px] absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+        {/* Centered Aurora Hero matching reference screenshot */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-5 sm:pb-7 text-center space-y-4">
+          <div className="space-y-1.5 max-w-2xl mx-auto">
+            <h1 className="text-[2rem] sm:text-5xl font-display font-bold tracking-tight text-slate-900 dark:text-white leading-[1.1] text-balance">
+              {studioProfile.studioName} Hub
+            </h1>
+            <p className="text-xs sm:text-base text-slate-600 dark:text-[#B3D8D3] font-medium">
+              Live Web Apps &amp; Verified Android APKs
+            </p>
+            <p className="inline-flex items-center justify-center gap-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-[#89B5B3] pt-0.5">
+              <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-[#2EE6A6] shrink-0" />
+              <span>{studioProfile.location}</span>
+            </p>
           </div>
-        </section>
 
-        {/* Content Area: Search Results or Web -> Apps -> Design */}
-        {searchQuery ? (
-          <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-            <div className="flex items-center justify-between text-xs text-slate-500 pb-2 border-b border-slate-200 dark:border-white/10">
-              <span className="font-medium text-slate-900 dark:text-white">
-                Found {searchResults.length} results for "{searchQuery}"
-              </span>
+          {/* Translucent Search Input */}
+          <div className="relative max-w-xl mx-auto pt-1">
+            <Search className="w-4 h-4 text-slate-400 dark:text-[#7FAEB0] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${activeCatalogue.length}+ tools, APKs...`}
+              className="w-full pl-11 pr-11 py-3 text-xs sm:text-sm rounded-xl border border-emerald-900/15 dark:border-[#245056] bg-white/85 dark:bg-[#0B2228]/75 backdrop-blur-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[#7CA6A8] focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-[#2EE6A6]/60 transition-shadow"
+            />
+            {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer font-medium"
+                aria-label="Clear search"
+                className="min-h-[44px] min-w-[44px] absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
               >
-                Clear Search
+                <X className="w-4 h-4" />
               </button>
+            )}
+          </div>
+
+          {/* Unboxed Stats Summary Line (Zero-Pill discipline) */}
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-mono text-slate-600 dark:text-[#9AC5C5] tabular-nums">
+            <span>{webWorks.length} Web</span>
+            <span aria-hidden="true" className="opacity-45">·</span>
+            <span>{liveApkCount} Live APKs</span>
+            <span aria-hidden="true" className="opacity-45">·</span>
+            <span>{graphicsWorks.length} Design</span>
+            <span aria-hidden="true" className="opacity-45">·</span>
+            <span className="text-amber-600 dark:text-amber-300 font-semibold">4.9 Rating</span>
+          </div>
+        </section>
+
+        {/* Interactive Filter Tabs + GitHub Live Sync Refresh */}
+        <section id="catalog" className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16 space-y-5 scroll-mt-16">
+          <div className="flex items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Filter catalog"
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1"
+            >
+              {filterTabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`min-h-[38px] px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                      isActive
+                        ? 'bg-emerald-600 text-white dark:bg-[#2EE6A6] dark:text-[#042219] shadow-sm'
+                        : 'bg-white/75 dark:bg-[#0B2026]/80 border border-emerald-900/12 dark:border-[#1E444A] text-slate-700 dark:text-[#A9CECE] hover:border-emerald-500/40 dark:hover:border-[#2EE6A6]/45 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {tab.label} ({tab.count})
+                  </button>
+                );
+              })}
             </div>
 
-            {searchResults.length === 0 ? (
-              <div className="py-16 text-center text-sm text-slate-500 border border-dashed border-slate-200 dark:border-white/10 rounded-2xl">
-                No matching projects found. Try searching by project name, tech stack, or client.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {searchResults.map((work) => (
-                  <AppStoreCard
-                    key={work.id}
-                    work={work}
-                    onSelect={setSelectedWork}
-                    featured={work.featured}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        ) : (
-          <div className="space-y-14 sm:space-y-20 py-10 sm:py-16">
-            {/* SECTION 1: WEB APPLICATIONS & PLATFORMS */}
-            <section id="web" className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 scroll-mt-20">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/10">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                    <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-                      Web Applications &amp; Platforms
-                    </h2>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                    Production web apps, utility hubs, and community portals live on the web.
-                  </p>
-                </div>
-                <span className="text-xs font-mono font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-lg border border-indigo-200/80 dark:border-indigo-500/20 shrink-0 self-start sm:self-auto">
-                  {webWorks.length} Live Portals
-                </span>
-              </div>
-
-              {worksLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {[0, 1, 2].map((i) => (
-                    <div
-                      key={i}
-                      className="h-64 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse"
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {webWorks.map((work) => (
-                    <WorkCard key={work.id} work={work} onSelect={setSelectedWork} />
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* SECTION 2: ANDROID APPLICATIONS & DIRECT APK DOWNLOADS */}
-            <section id="apps" className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 scroll-mt-20">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/10">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Smartphone className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                    <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-                      Android Applications &amp; APK Downloads
-                    </h2>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                    Tap any app card to view full release details, package specifications, and direct APK downloads.
-                  </p>
-                </div>
-                <span className="text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-200/80 dark:border-emerald-500/20 shrink-0 self-start sm:self-auto">
-                  {appWorks.length} Android Apps
-                </span>
-              </div>
-
-              {worksLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {[0, 1].map((i) => (
-                    <div
-                      key={i}
-                      className="h-64 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse"
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {appWorks.map((work) => (
-                    <AppStoreCard
-                      key={work.id}
-                      work={work}
-                      onSelect={setSelectedWork}
-                      featured={work.featured}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* SECTION 3: DESIGN & BRAND IDENTITY */}
-            <section id="graphics" className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 scroll-mt-20">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-white/10">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                    <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-                      Design &amp; Brand Identity
-                    </h2>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                    Visual identity systems, editorial layouts, and custom brand assets.
-                  </p>
-                </div>
-                <span className="text-xs font-mono font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-200/80 dark:border-amber-500/20 shrink-0 self-start sm:self-auto">
-                  {graphicsWorks.length} Design Systems
-                </span>
-              </div>
-
-              {worksLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {[0, 1].map((i) => (
-                    <div
-                      key={i}
-                      className="h-64 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse"
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {graphicsWorks.map((work) => (
-                    <WorkCard key={work.id} work={work} onSelect={setSelectedWork} />
-                  ))}
-                </div>
-              )}
-            </section>
+            <button
+              type="button"
+              onClick={() => void syncGithub(true)}
+              disabled={syncingGithub}
+              title="Sync latest releases from public GitHub repos"
+              className="min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium border border-emerald-900/12 dark:border-[#1E444A] bg-white/75 dark:bg-[#0B2026]/80 text-slate-600 dark:text-[#9AC5C5] hover:text-emerald-700 dark:hover:text-[#2EE6A6] hover:border-emerald-500/40 dark:hover:border-[#2EE6A6]/45 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncingGithub ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">{syncingGithub ? 'Syncing' : 'Sync'}</span>
+            </button>
           </div>
-        )}
+
+          {/* 2-Column Mobile / 3-4 Column Desktop Catalog Grid */}
+          {worksLoading ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                <div
+                  key={i}
+                  className="h-44 rounded-2xl bg-emerald-900/8 dark:bg-[#0C2128]/70 animate-pulse border border-emerald-900/10 dark:border-[#1A3B40]"
+                />
+              ))}
+            </div>
+          ) : visibleWorks.length === 0 ? (
+            <div className="py-14 px-4 text-center rounded-2xl border border-dashed border-emerald-900/20 dark:border-[#245056] space-y-2">
+              <p className="text-sm font-medium text-slate-700 dark:text-[#BFE2DE]">
+                No matching apps or websites found.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveTab('all');
+                }}
+                className="text-xs font-semibold text-emerald-700 dark:text-[#2EE6A6] hover:underline cursor-pointer"
+              >
+                Reset filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {visibleWorks.map((work) => (
+                <AppStoreCard
+                  key={work.id}
+                  work={work}
+                  onSelect={setSelectedWork}
+                  featured={work.featured}
+                />
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* FAQ Section */}
         <FaqSection />
 
-        {/* Upgraded Modern Bento Contact Section */}
+        {/* Contact Section */}
         <ContactSection
           profile={studioProfile}
           showAdminControl={isAIStudio}
@@ -664,52 +616,36 @@ export default function App() {
         />
       </main>
 
-      {/* Clean Footer */}
-      <footer className="border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0C0E12] py-6">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      {/* Quiet Footer with space for floating bottom dock */}
+      <footer className="border-t border-emerald-900/10 dark:border-[#1B3B40] py-6 pb-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-[#7DA4A6]">
           <div>
             © {new Date().getFullYear()} {studioProfile.studioName}
           </div>
-
           <div className="flex items-center gap-4">
-            <a href="#top" className="hover:text-slate-800 dark:hover:text-slate-200">
+            <a href="#top" className="hover:text-emerald-700 dark:hover:text-[#2EE6A6]">
               Top
             </a>
-            <a href="#web" className="hover:text-slate-800 dark:hover:text-slate-200">
-              Web
+            <a href="#catalog" className="hover:text-emerald-700 dark:hover:text-[#2EE6A6]">
+              Catalog
             </a>
-            <a href="#apps" className="hover:text-slate-800 dark:hover:text-slate-200">
-              Apps
-            </a>
-            <a href="#graphics" className="hover:text-slate-800 dark:hover:text-slate-200">
-              Design
-            </a>
-            <a href="#faq" className="hover:text-slate-800 dark:hover:text-slate-200">
+            <a href="#faq" className="hover:text-emerald-700 dark:hover:text-[#2EE6A6]">
               FAQ
             </a>
-            <a href="#contact" className="hover:text-slate-800 dark:hover:text-slate-200">
+            <a href="#contact" className="hover:text-emerald-700 dark:hover:text-[#2EE6A6]">
               Contact
             </a>
-            {isAIStudio && (
-              <button
-                type="button"
-                onClick={() => setAdminOpen(true)}
-                className="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-              >
-                {isAdmin ? 'Admin (Active)' : 'Admin'}
-              </button>
-            )}
           </div>
         </div>
       </footer>
 
-      {/* Floating Messenger / Chat Popup */}
+      {/* Floating Bottom Connect Dock */}
       <ChatMessengerPopup profile={studioProfile} />
 
-      {/* Work Lightbox Modal */}
-      <WorkLightboxModal work={selectedWork} onClose={() => setSelectedWork(null)} />
+      {/* App Detail & Direct Download Modal */}
+      <WorkLightboxModal work={activeSelectedWork} onClose={() => setSelectedWork(null)} />
 
-      {/* Admin Drawer (Gated to AI Studio) */}
+      {/* Admin Drawer (AI Studio only) */}
       {isAIStudio && (
         <StudioAdminDrawer
           isOpen={adminOpen}

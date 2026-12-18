@@ -21,7 +21,11 @@ export interface PortfolioWork {
   version?: string;
   fileSize?: string;
   apkDownloadUrl?: string;
+  apkFileName?: string;
   releaseRepoUrl?: string;
+  githubRepo?: string; // e.g. "shanzfy/sacloud-apk"
+  releaseDate?: string;
+  repoStatus?: 'live' | 'unavailable' | 'loading';
   changelog?: string[];
   minAndroid?: string;
   packageName?: string;
@@ -95,14 +99,40 @@ export function sanitizeExternalUrl(raw: string): string {
   }
 }
 
+export function isDirectApkUrl(raw?: string): boolean {
+  if (!raw) return false;
+  const url = sanitizeExternalUrl(raw).toLowerCase();
+  if (!url) return false;
+  return url.endsWith('.apk') || url.includes('.apk?') || url.includes('/releases/download/');
+}
+
+/**
+ * Initiates a direct browser file download for an APK asset URL without
+ * redirecting the current tab or opening the GitHub releases web page.
+ */
+export function triggerDirectApkDownload(url: string, fileName?: string): boolean {
+  const safeUrl = sanitizeExternalUrl(url);
+  if (!safeUrl || !isDirectApkUrl(safeUrl)) return false;
+
+  const anchor = document.createElement('a');
+  anchor.href = safeUrl;
+  anchor.setAttribute('download', fileName || safeUrl.split('/').pop() || 'app-release.apk');
+  anchor.rel = 'noopener noreferrer';
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  return true;
+}
+
 export function categoryLabel(category: WorkCategory): string {
   switch (category) {
     case 'web':
-      return 'Web Link';
+      return 'Web';
     case 'app':
-      return 'App';
+      return 'APK';
     case 'graphics':
-      return 'Graphics';
+      return 'Design';
   }
 }
 

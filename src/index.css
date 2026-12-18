@@ -28,39 +28,33 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural grid overlay for hero */
-.bg-studio-grid {
+/* Signature ShanLab Aurora Canvas matching reference aesthetic */
+.bg-shanlab-aurora {
+  background-color: #f3faf7;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-  background-size: 44px 44px;
+    radial-gradient(65% 42% at 50% 0%, rgba(16, 185, 129, 0.16) 0%, rgba(20, 184, 166, 0.08) 45%, transparent 78%),
+    radial-gradient(40% 35% at 88% 12%, rgba(5, 150, 105, 0.1) 0%, transparent 70%);
 }
 
-.dark .bg-studio-grid {
+.dark .bg-shanlab-aurora {
+  background-color: #061217;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.065) 1px, transparent 1px);
-  background-size: 44px 44px;
+    radial-gradient(75% 46% at 56% -4%, rgba(16, 185, 129, 0.28) 0%, rgba(13, 148, 136, 0.16) 40%, rgba(6, 18, 23, 0) 78%),
+    radial-gradient(48% 36% at 92% 16%, rgba(46, 230, 166, 0.16) 0%, rgba(6, 18, 23, 0) 70%),
+    radial-gradient(46% 36% at 8% 32%, rgba(15, 118, 110, 0.14) 0%, rgba(6, 18, 23, 0) 72%);
 }
 
-@keyframes marquee-scroll {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+/* Compact horizontal filter bar without native scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-.animate-marquee {
-  animation: marquee-scroll 36s linear infinite;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .animate-marquee {
-    animation: none;
   }
 }
